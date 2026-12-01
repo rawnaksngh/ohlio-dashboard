@@ -31,15 +31,23 @@
   }
 
   function read() {
+    if (CFG.sumTotal) {   // total row = sum of the account rows (no single DCR row holds it)
+      var trs = [].slice.call(document.querySelectorAll('table.report tbody tr')), tot = trs.filter(function (t) { return t.classList.contains('total-row'); })[0];
+      if (tot) CFG.months.forEach(function (m) {
+        var sum = 0; trs.forEach(function (t) { if (t !== tot) { var x = num(t.children[m.c]); if (isFinite(x)) sum += x; } });
+        tot.children[m.c].textContent = f(sum, 2).replace(/,/g, '');
+      });
+    }
     var rows = [], total = null;
     document.querySelectorAll('table.report tbody tr').forEach(function (tr) {
       var c = tr.children, o = {
         tr: tr, name: (c[0].textContent || '').trim(),
-        cov: num(c[CFG.cols.cov]), billed: num(c[CFG.cols.billed]), cases: num(c[CFG.cols.cases]),
+        cov: CFG.cols.cov != null ? num(c[CFG.cols.cov]) : NaN, billed: CFG.cols.billed != null ? num(c[CFG.cols.billed]) : NaN, cases: CFG.cols.cases != null ? num(c[CFG.cols.cases]) : NaN,
         mb: CFG.months.map(function (m) { return num(c[m.b]); }),
         mc: CFG.months.map(function (m) { return num(c[m.c]); })
       };
-      if (tr.classList.contains('total-row')) total = o; else if (isFinite(o.cov)) rows.push(o);
+      if (CFG.cols.cases == null) o.cases = o.mc.reduce(function (s, x) { return s + (isFinite(x) ? x : 0); }, 0);
+      if (tr.classList.contains('total-row')) total = o; else if (isFinite(o.cov) || (CFG.cols.cov == null && o.mc.some(isFinite))) rows.push(o);
     });
     return { rows: rows, total: total };
   }
@@ -49,7 +57,7 @@
     var max = Math.max.apply(null, v), min = Math.min.apply(null, v.concat(0)), span = (max - min) || 1;
     var W = 40, H = 16, step = W / (v.length - 1);
     var pts = v.map(function (x, i) { return (i * step).toFixed(1) + ',' + (H - 2 - (x - min) / span * (H - 4)).toFixed(1); });
-    var col = light ? 'rgba(255,255,255,.8)' : '#6b7280';
+    var col = (light || CFG.theme === 'dark') ? 'rgba(255,255,255,.75)' : '#6b7280';
     var last = pts[pts.length - 1].split(',');
     return '<svg class="spark" viewBox="-2 0 ' + (W + 4) + ' ' + H + '" width="' + (W + 4) + '" height="' + H + '" aria-hidden="true">' +
       '<polyline fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="' + pts.join(' ') + '"/>' +
@@ -78,9 +86,11 @@
 
     // 1 — Momentum
     var bestI = 0; T.mc.forEach(function (x, i) { if (x > T.mc[bestI]) bestI = i; });
-    var p1 = '<b>' + M[n - 1].m + ' closed at ' + cs(nowC) + ' cases</b> (' + ch.txt + ') from ' + nowB + ' billed store' + (nowB === 1 ? '' : 's') + ' (' + prevB + ' in ' + M[n - 2].m + '). ';
-    var share = pct(window4, T.cases);
+    var p1 = '<b>' + M[n - 1].m + ' closed at ' + cs(nowC) + ' cases</b> (' + ch.txt + ')' + (isFinite(nowB) ? ' from ' + nowB + ' billed store' + (nowB === 1 ? '' : 's') + ' (' + prevB + ' in ' + M[n - 2].m + ')' : '') + '. ';
+    var acct = CFG.cols.cov == null;
+    var share = acct ? 100 : pct(window4, T.cases);
     if (T.cases > 0 && share < 25) p1 += 'Only ' + cs(window4) + ' of ' + cs(T.cases) + ' all-time cases (' + share + '%) came in ' + M[0].m + '–' + M[n - 1].m + ' — most volume is from earlier months and the channel has stalled.';
+    else if (acct) p1 += M[0].m + '→' + M[n - 1].m + ': ' + cs(T.mc[0] || 0) + ' → ' + cs(nowC) + ' cases; best month <b>' + M[bestI].m + '</b>.';
     else p1 += 'Best month in the window: <b>' + M[bestI].m + '</b> (' + cs(T.mc[bestI]) + ' cases); ' + M[0].m + '–' + M[n - 1].m + ' = ' + share + '% of all-time volume.';
     var stalled = T.cases > 0 && share < 25;
     pts.push({ dir: stalled ? -1 : ch.dir, tag: 'Momentum', html: p1 });
@@ -91,14 +101,23 @@
     var mover = rs.map(function (r) { return { r: r, d: (r.mc[n - 1] || 0) - (r.mc[n - 2] || 0) }; })
       .sort(function (a, b) { return Math.abs(b.d) - Math.abs(a.d); })[0];
     if (lead) {
-      var p2 = '<b>' + lead.name + ' drives ' + pct(lead.cases, T.cases) + '% of volume</b> (' + cs(lead.cases) + ' cases)';
+      var p2 = '<b>' + lead.name + ' drives ' + pct(lead.cases, T.cases) + '% of ' + (acct ? M[0].m + '–' + M[n - 1].m + ' ' : '') + 'volume</b> (' + cs(lead.cases) + ' cases)';
       if (mover && Math.abs(mover.d) >= 0.5) p2 += '. Biggest ' + M[n - 2].m + '→' + M[n - 1].m + ' swing: <b>' + mover.r.name + '</b> ' + (mover.d > 0 ? '+' : '') + cs(mover.d) + ' cases (' + cs(mover.r.mc[n - 2] || 0) + ' → ' + cs(mover.r.mc[n - 1] || 0) + ').';
       else p2 += '. No region moved by more than half a case month-on-month.';
-      if (pct(lead.cases, T.cases) >= 90 && rs.length > 1) p2 += ' Heavy single-region dependence — other regions are near zero.';
+      if (pct(lead.cases, T.cases) >= 90 && rs.length > 1) p2 += ' Heavy single-' + (acct ? 'account' : 'region') + ' dependence — the rest are near zero.';
       pts.push({ dir: mover && Math.abs(mover.d) >= 0.5 ? (mover.d > 0 ? 1 : -1) : 0, tag: 'Mix', html: p2 });
     }
 
-    // 3 — Conversion headroom
+    // 3 — Conversion headroom (regions) / account health (channels)
+    if (acct) {
+      var live = rs.filter(function (r) { return (r.mc[n - 1] || 0) > 0; }).map(function (r) { return r.name; });
+      var dormant = rs.filter(function (r) { return !((r.mc[n - 1] || 0) > 0) && r.mc.slice(0, n - 1).some(function (x) { return x > 0; }); }).map(function (r) { return r.name; });
+      var risers = rs.filter(function (r) { return (r.mc[n - 1] || 0) > (r.mc[n - 2] || 0) + 0.004; }).length;
+      var p3a = '<b>' + live.length + ' of ' + rs.length + ' accounts sold in ' + M[n - 1].m + '</b>' + (live.length ? ' (' + live.join(', ') + ')' : '') + '; ' + risers + ' grew vs ' + M[n - 2].m + '.';
+      if (dormant.length) p3a += ' Gone quiet in ' + M[n - 1].m + ': <b>' + dormant.join(', ') + '</b> — sold earlier, nil this month.';
+      pts.push({ dir: dormant.length ? -1 : (live.length === rs.length ? 1 : 0), tag: 'Accounts', html: p3a });
+      return finish();
+    }
     var rate = pct(T.billed, T.cov);
     var gap = rs.filter(function (r) { return isFinite(r.cov) && isFinite(r.billed); })
       .map(function (r) { return { r: r, g: r.cov - r.billed }; }).sort(function (a, b) { return b.g - a.g; })[0];
@@ -106,12 +125,15 @@
     if (gap && gap.g > 0) p3 += ' Largest unbilled pool: <b>' + gap.r.name + '</b> — ' + gap.g.toLocaleString('en-IN') + ' of ' + gap.r.cov.toLocaleString('en-IN') + ' stores (' + pct(gap.r.billed, gap.r.cov) + '% billed).';
     pts.push({ dir: rate >= 60 ? 1 : (rate < 25 ? -1 : 0), tag: 'Coverage', html: p3 });
 
+    return finish();
+    function finish() {
     var verdict = ch.dir > 0 ? ['Growing', 'v-up'] : (ch.dir < 0 ? ['Slowing', 'v-down'] : ['Flat', 'v-flat']);
     if (T.cases > 0 && share < 25) verdict = ['Stalled', 'v-down'];
     box.innerHTML = '<div class="ins-head"><span class="ins-title">Key insights</span><span class="verdict ' + verdict[1] + '">' + CFG.channel + ' · ' + verdict[0] + '</span></div>' +
       '<ol class="ins-list">' + pts.map(function (p) {
         return '<li><span class="ins-tag ' + (p.dir > 0 ? 't-up' : p.dir < 0 ? 't-down' : 't-flat') + '">' + (p.dir > 0 ? '&#9650; ' : p.dir < 0 ? '&#9660; ' : '') + p.tag + '</span><p>' + p.html + '</p></li>';
       }).join('') + '</ol>';
+    }
   }
 
   function css() {
@@ -131,6 +153,11 @@
       'td.trend{padding-left:4px;padding-right:6px}.trend-wrap{display:inline-flex;align-items:center;gap:4px;justify-content:center}.spark{display:block}' +
       '.trend-flat{color:#9ca3af;font-size:.6rem}' +
       '@media(max-width:560px){.ins-list li{grid-template-columns:1fr;gap:2px}}';
+    if (CFG.theme === 'dark') s.textContent +=
+      '#insights{background:transparent;border:none;padding:0;margin:0;max-width:none;color:#fff}' +
+      '.ins-title{color:inherit}.ins-list li{border-top-color:rgba(255,255,255,.08);color:rgba(255,255,255,.85)}.ins-list b{color:#fff}' +
+      '.v-up{background:rgba(0,255,170,.12);color:#3dffb8}.v-down{background:rgba(255,94,94,.14);color:#ff8a8a}.v-flat{background:rgba(255,255,255,.08);color:#c9ced6}' +
+      '.t-up,.trend-up{color:#3dffb8}.t-down,.trend-down{color:#ff6b6b}.t-flat{color:#9aa3ad}';
     document.head.appendChild(s);
   }
 

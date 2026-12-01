@@ -110,6 +110,17 @@
             h1 { font-size: 2rem; }
             .table-panel { padding: 22px 16px; border-radius: 28px; }
         }
+    
+        /* --- Monthly trend panel --- */
+        .trend-panel #insights{margin-bottom:22px}
+        .trend-panel .ins-title{display:none}
+        table.trend-table{min-width:560px}
+        table.trend-table th:first-child,table.trend-table td:first-child{text-align:left}
+        table.trend-table td.num{text-align:right}
+        table.trend-table th.mth{color:rgba(255,255,255,.6);background:rgba(255,255,255,.03);text-align:right}
+        table.trend-table tr.total-row td{font-weight:800;color:#fff;background:rgba(255,255,255,.06);border-bottom:none}
+        table.trend-table td.trend{text-align:center}
+        .trend-note{margin:14px 0 0;font-size:.68rem;color:rgba(255,255,255,.45);letter-spacing:.3px}
     </style>
 </head>
 <body>
@@ -206,6 +217,26 @@
         </div>
     </div>
 
+
+    <div class="table-panel trend-panel">
+        <div class="panel-title">Monthly Trend · Cases &nbsp;&middot;&nbsp; Key Insights</div>
+        <section id="insights" aria-label="Key insights"></section>
+        <div class="table-scroll">
+            <table class="sales report trend-table">
+                <thead>
+                    <tr><th class="col-account">Account</th><th class="mth">Aug</th><th class="mth">Sep</th><th class="mth">Oct</th><th class="mth">Nov</th><th class="mth" style="text-align:center">Trend</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td class="account">Blinkit</td><td class="num" data-live="t1.blinkit.c1" data-live-row="Blinkit" data-live-col="August · Aug cases">25.06</td><td class="num" data-live="t1.blinkit.c2" data-live-row="Blinkit" data-live-col="September · Sep cases">18.00</td><td class="num" data-live="t1.blinkit.c3" data-live-row="Blinkit" data-live-col="October · Oct cases">127.56</td><td class="num" data-live="t1.blinkit.c4" data-live-row="Blinkit" data-live-col="November · Nov cases">520.00</td><td class="trend"></td></tr>
+                    <tr><td class="account">Zepto</td><td class="num" data-live="t1.zepto.c1" data-live-row="Zepto" data-live-col="August · Aug cases">8.00</td><td class="num" data-live="t1.zepto.c2" data-live-row="Zepto" data-live-col="September · Sep cases">6.00</td><td class="num" data-live="t1.zepto.c3" data-live-row="Zepto" data-live-col="October · Oct cases">6.00</td><td class="num" data-live="t1.zepto.c4" data-live-row="Zepto" data-live-col="November · Nov cases">16.00</td><td class="trend"></td></tr>
+                    <tr><td class="account">Instamart</td><td class="num" data-live="t1.instamart.c1" data-live-row="Instamart" data-live-col="August · Aug cases">0.00</td><td class="num" data-live="t1.instamart.c2" data-live-row="Instamart" data-live-col="September · Sep cases">0.00</td><td class="num" data-live="t1.instamart.c3" data-live-row="Instamart" data-live-col="October · Oct cases">0.00</td><td class="num" data-live="t1.instamart.c4" data-live-row="Instamart" data-live-col="November · Nov cases">92.00</td><td class="trend"></td></tr>
+                    <tr class="total-row"><td class="account">Total</td><td class="num">33.06</td><td class="num">24.00</td><td class="num">133.56</td><td class="num">628.00</td><td class="trend"></td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="trend-note">Cases by month from Oli Ohh DCR 30 Nov · Retailer SKU Wise Value. Negative = returns / credit notes. Arrow compares Nov with Oct.</p>
+    </div>
+
     <div class="platform-grid" id="grid"></div>
 
     <div class="overall-progress">
@@ -288,6 +319,8 @@
             }, 30);
         }, 300);
     </script>
+<script>window.REPORT_CFG={channel:'Quick Commerce',theme:'dark',sumTotal:true,cols:{},months:[{m:'Aug',c:1},{m:'Sep',c:2},{m:'Oct',c:3},{m:'Nov',c:4}]};</script>
+<script src="report-insights.js" defer></script>
 <script src="live-sync.js" defer></script>
 </body>
 </html>
