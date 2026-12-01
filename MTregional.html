@@ -3,486 +3,147 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MT Regional Account Status</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>MT Regional Report</title>
 <style>
   :root{
-    --bg:#eef1f4;
-    --panel:#ffffff;
-    --ink:#16222e;
-    --ink-soft:#54636f;
-    --ink-faint:#8593a0;
-    --line:#dde3e9;
-    --line-soft:#eaeef2;
-    --teal:#0f766e;
-    --teal-deep:#0b5b55;
-    --teal-wash:#e2f1ef;
-    --amber:#d98613;
-    --amber-wash:#fbedd6;
-    --north:#2563a8;--south:#0f766e;--west:#b8543a;--east:#7a4fb0;--central:#a67c00;
-    --shadow:0 1px 2px rgba(22,34,46,.06),0 8px 28px -14px rgba(22,34,46,.28);
-    --radius:14px;
+    --ink:#1a1d24;
+    --paper:#f6f4ee;
+    --card:#ffffff;
+    --line:#e0dbcf;
+    --muted:#6b7280;
+    --accent:#2b5f4e;
+    --head:#1f2a37;
+    --zebra:#faf9f5;
   }
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
+  *{box-sizing:border-box;margin:0;padding:0}
   body{
-    margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Inter",system-ui,sans-serif;font-size:14px;line-height:1.5;
-    padding:32px 20px 72px;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--paper);color:var(--ink);line-height:1.5;
+    padding:0 16px 32px;-webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:1180px;margin:0 auto}
-  @media (prefers-reduced-motion:no-preference){
-    .fx{opacity:0;transform:translateY(8px);animation:rise .5s cubic-bezier(.2,.7,.3,1) forwards}
+  .topbar{max-width:1080px;margin:0 auto;padding:14px 0 12px}
+  .home-btn{
+    display:inline-flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);
+    font-weight:600;font-size:.9rem;background:var(--card);border:1px solid var(--line);
+    padding:9px 15px 9px 12px;border-radius:9px;transition:border-color .15s,box-shadow .15s;
   }
-  @keyframes rise{to{opacity:1;transform:none}}
+  .home-btn:hover{border-color:var(--accent);box-shadow:0 3px 10px rgba(0,0,0,.07)}
+  .home-btn svg{width:17px;height:17px}
 
-  header.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px;flex-wrap:wrap}
-  .eyebrow{font-family:"Space Grotesk";font-weight:600;font-size:11px;letter-spacing:.22em;
-    text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:8px}
-  .eyebrow::before{content:"";width:22px;height:2px;background:var(--teal);display:inline-block}
-  h1{font-family:"Space Grotesk";font-weight:700;font-size:clamp(24px,3.4vw,34px);
-    letter-spacing:-.02em;margin:.28em 0 0;line-height:1.05}
-  .sub{color:var(--ink-soft);margin-top:6px;max-width:52ch}
-  .stamp{text-align:right;font-size:12px;color:var(--ink-faint)}
-  .stamp b{display:block;font-family:"Space Grotesk";font-size:22px;color:var(--ink);font-weight:700;letter-spacing:-.01em}
+  header{max-width:1080px;margin:0 auto 12px}
+  h1{font-size:clamp(1.3rem,3vw,1.7rem);letter-spacing:-.02em;font-weight:700}
+  .sub{color:var(--muted);margin-top:3px;font-size:.82rem}
 
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
-    box-shadow:var(--shadow);overflow:hidden}
-  .card+.card{margin-top:22px}
-  .card-head{display:flex;align-items:center;justify-content:space-between;gap:14px;
-    padding:16px 20px;border-bottom:1px solid var(--line-soft);flex-wrap:wrap}
-  .card-title{font-family:"Space Grotesk";font-weight:600;font-size:15px;letter-spacing:.01em;
-    display:flex;align-items:center;gap:10px}
-  .hint{font-size:12px;color:var(--ink-faint);display:flex;align-items:center;gap:7px}
-  .hint svg{width:14px;height:14px;stroke:var(--teal)}
-
-  .nav-bar{margin-bottom:24px;display:flex;align-items:center}
-  .btn-home{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:600;
-    font-size:13px;color:var(--ink-soft);background:var(--panel);border:1px solid var(--line);
-    padding:8px 14px;border-radius:8px;box-shadow:0 1px 2px rgba(22,34,46,.04);transition:.13s}
-  .btn-home:hover{border-color:var(--teal);color:var(--teal-deep);background:#fcfdfe}
-  .btn-home svg{width:15px;height:15px;stroke:currentColor}
-
-  .scroll{overflow-x:auto}
-  table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-  th,td{text-align:right;padding:11px 14px;white-space:nowrap}
-  th:first-child,td:first-child,th.l,td.l{text-align:left}
-  thead th{font-family:"Space Grotesk";font-weight:600;font-size:11px;letter-spacing:.04em;
-    text-transform:uppercase;color:var(--ink-faint);background:#f7f9fb;
-    border-bottom:1px solid var(--line);position:sticky;top:0}
-  tbody td{border-bottom:1px solid var(--line-soft);font-size:13.5px}
-
-  .summary tbody tr{cursor:pointer;transition:background .15s}
-  .summary tbody tr:hover{background:#f4f8f8}
-  .summary tbody tr.sel{background:var(--teal-wash)}
-  .summary tbody tr.sel td{border-bottom-color:#c7e4e0}
-  .summary tbody tr.total-row{cursor:pointer;background:#f7f9fb;font-weight:600}
-  .summary tbody tr.total-row.sel{background:var(--teal-wash)}
-  .loc-cell{display:inline-flex;align-items:center;gap:9px;font-weight:600;color:var(--ink)}
-  .loc-cell .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:var(--ink-faint)}
-  .summary tbody tr.sel .loc-cell{color:var(--teal-deep)}
-  .chev{width:15px;height:15px;stroke:var(--teal);opacity:0;transform:translateX(-4px);transition:.15s}
-  .summary tbody tr:hover .chev,.summary tbody tr.sel .chev{opacity:1;transform:none}
-  .reg-tag{font-family:"Space Grotesk";font-size:11px;font-weight:600;letter-spacing:.02em;
-    padding:2px 9px;border-radius:999px;background:#eef2f6;color:var(--ink-soft)}
-  .reg-North{background:#e7f0fa;color:var(--north)}
-  .reg-South{background:#e2f1ef;color:var(--south)}
-  .reg-West{background:#f8ebe6;color:var(--west)}
-  .reg-East{background:#efe9f8;color:var(--east)}
-  .reg-Central{background:#f6efdb;color:var(--central)}
-  .muted{color:var(--ink-faint)}
-  .mini{display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
-  .bar{width:52px;height:6px;border-radius:3px;background:#e7edf1;overflow:hidden;flex:0 0 auto}
-  .bar > i{display:block;height:100%;background:var(--teal);border-radius:3px}
-
-  .tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-  .pill{display:inline-flex;align-items:center;gap:8px;background:var(--teal-wash);color:var(--teal-deep);
-    font-weight:600;font-size:12.5px;padding:5px 12px;border-radius:999px}
-  .pill .x{cursor:pointer;width:15px;height:15px;display:grid;place-items:center;border-radius:50%;
-    background:rgba(15,118,110,.16)}
-  .pill .x:hover{background:rgba(15,118,110,.28)}
-  .search{position:relative}
-  .search input{font:inherit;font-size:13px;padding:7px 12px 7px 32px;border:1px solid var(--line);
-    border-radius:9px;background:#fff;width:190px;color:var(--ink)}
-  .search input:focus{outline:2px solid var(--teal);outline-offset:0;border-color:var(--teal)}
-  .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;stroke:var(--ink-faint)}
-  .count{font-size:12.5px;color:var(--ink-soft)}
-  .count b{color:var(--ink);font-family:"Space Grotesk"}
-
-  .detail thead th{cursor:pointer;user-select:none}
-  .detail thead th .ar{opacity:0;font-size:9px;margin-left:3px}
-  .detail thead th.up .ar,.detail thead th.dn .ar{opacity:1}
-  .detail thead th.dn .ar{display:inline-block;transform:rotate(180deg)}
-  .detail tbody tr:hover{background:#f7f9fb}
-  .detail tbody tr.is-billed td:first-child{box-shadow:inset 3px 0 0 var(--teal)}
-  .acct{font-weight:600;color:var(--ink);white-space:normal;min-width:230px}
-  .erp{display:block;font-size:11px;color:var(--ink-faint);font-weight:400;letter-spacing:.02em}
-  .tag{font-size:11px;padding:2px 8px;border-radius:6px;background:#eef2f6;color:var(--ink-soft);font-weight:500}
-  .flag{font-family:"Space Grotesk";font-size:11px;font-weight:600;padding:2px 9px;border-radius:999px}
-  .flag.y{background:var(--teal-wash);color:var(--teal-deep)}
-  .flag.n{background:#f1f4f7;color:var(--ink-faint)}
-  .zero{color:#c3ccd4}
-  .listed-count b{color:var(--ink);font-family:"Space Grotesk"}
-  .act{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink-soft);background:#fff;
-    border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer;transition:.13s}
-  .act:hover{border-color:var(--teal);color:var(--teal-deep)}
-  .act.primary{background:var(--teal);border-color:var(--teal);color:#fff}
-  .act.primary:hover{background:var(--teal-deep);border-color:var(--teal-deep);color:#fff}
-  .act.on{background:var(--teal-wash);border-color:#bfe0db;color:var(--teal-deep)}
-  .act:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
-  .toggle{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);
-    background:#f7f9fb;border-radius:999px;padding:3px 10px 3px 8px;cursor:pointer;
-    font-weight:600;font-size:12px;color:var(--ink-faint);transition:.13s;min-width:64px;justify-content:flex-start}
-  .toggle .knob{width:9px;height:9px;border-radius:50%;background:#c4ced7;transition:.13s;flex:0 0 auto}
-  .toggle:hover{border-color:var(--teal)}
-  .toggle.on{background:var(--teal-wash);border-color:#bfe0db;color:var(--teal-deep)}
-  .toggle.on .knob{background:var(--teal)}
-  .toggle:focus-visible{outline:2px solid var(--teal);outline-offset:1px}
-  td.listed-cell{text-align:left}
-  .save-status{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:5px;transition:opacity .3s}
-  .save-status.ok{color:var(--teal)}
-  .save-status.warn{color:var(--amber)}
-  .save-status::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
-  .save-status:empty{display:none}
-  .empty{padding:44px 20px;text-align:center;color:var(--ink-faint)}
-  tfoot td{font-family:"Space Grotesk";font-weight:600;background:#f7f9fb;border-top:2px solid var(--line);font-size:13px}
-  footer.foot{margin-top:26px;text-align:center;font-size:11.5px;color:var(--ink-faint);line-height:1.7}
-  @media (max-width:560px){
-    body{padding:20px 12px 56px}
-    .stamp{text-align:left}
-    .search input{width:140px}
+  .card{
+    max-width:1080px;margin:0 auto;background:var(--card);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;
   }
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  th,td{padding:7px 8px;text-align:right;font-variant-numeric:tabular-nums}
+  th:first-child,td:first-child{text-align:left}
+
+  .grouphead th{
+    background:#f0ede4;color:var(--ink);font-size:.72rem;font-weight:700;
+    text-align:center;padding:6px 8px;border-bottom:1px solid var(--line);
+  }
+  .grouphead th.g-all{color:var(--accent)}
+  .grouphead th:first-child{background:#f0ede4}
+
+  thead tr.cols th{
+    background:var(--head);color:#fff;font-size:.66rem;font-weight:600;
+    letter-spacing:.01em;white-space:normal;line-height:1.25;vertical-align:bottom;
+  }
+  tbody td{border-bottom:1px solid #efece3;font-size:.82rem;white-space:nowrap}
+  tbody td:first-child{font-weight:600}
+  tbody tr:nth-child(even){background:var(--zebra)}
+  tbody tr:hover{background:#f2efe6}
+  .dash{color:#b7b1a2}
+
+  td.trend{text-align:center;font-size:.9rem;font-weight:700}
+  .trend-up{color:#15803d}
+  .trend-down{color:#c02626}
+  tr.total-row td .trend-up{color:#4ade80}
+  tr.total-row td .trend-down{color:#ff6b5e}
+
+  tr.total-row td{
+    background:var(--head);color:#fff;font-weight:700;font-size:.85rem;border-bottom:none;
+  }
+  .footnote{
+    max-width:1080px;margin:10px auto 0;color:var(--muted);font-size:.72rem;
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  }
+  .src{color:var(--muted)}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="nav-bar fx">
-    <a href="home.html" class="btn-home" title="Go to home page">
-      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+
+  <div class="topbar">
+    <a class="home-btn" href="home.html" aria-label="Back to home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V10"/></svg>
       Home
     </a>
   </div>
 
-  <header class="mast fx">
-    <div>
-      <div class="eyebrow">Modern Trade &middot; Regional</div>
-      <h1>Regional Account Status</h1>
-      <p class="sub">Outlet-level coverage and billing for MT Regional &mdash; April to November FY26.</p>
-    </div>
-    <div class="stamp">
-      <b id="stampAcc">&mdash;</b>
-      outlets across <span id="stampLoc">&mdash;</span> locations
-    </div>
+  <header>
+    <h1>MT Regional Report</h1>
+    <p class="sub">Region-wise MT Regional (D2R chain) outlet coverage, cases and value — overall and August to November (DCR up to 30 Nov).</p>
   </header>
 
-  <section class="card fx" style="animation-delay:.05s">
-    <div class="card-head">
-      <div class="card-title">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="8"/><rect x="12" y="6" width="3" height="12"/><rect x="17" y="13" width="3" height="5"/></svg>
-        Summary by location
-      </div>
-      <div class="hint">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
-        Click a row to filter
-      </div>
-    </div>
-    <div class="scroll">
-      <table class="summary">
+  <section id="insights" aria-label="Key insights"></section>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table class="report">
         <thead>
-          <tr>
-            <th class="l">Region</th>
-            <th class="l">Location</th>
-            <th>Total stores</th>
-            <th>Stores billed</th>
+          <tr class="grouphead">
+            <th></th>
+            <th class="g-all" colspan="4">Overall</th>
+            <th colspan="2">August</th>
+            <th colspan="2">September</th>
+            <th colspan="2">October</th>
+            <th colspan="2">November</th>
+            <th></th>
+          </tr>
+          <tr class="cols">
+            <th style="width:11%">Region</th>
+            <th>Total coverage</th>
+            <th>Billed stores</th>
             <th>Total cases</th>
             <th>Total value</th>
-            <th>Nov billed</th>
+            <th>Aug billed stores</th>
+            <th>Aug cases</th>
+            <th>Sep billed stores</th>
+            <th>Sep cases</th>
+            <th>Oct billed stores</th>
+            <th>Oct cases</th>
+            <th>Nov billed stores</th>
             <th>Nov cases</th>
+            <th style="width:9%;text-align:center">Trend</th>
           </tr>
         </thead>
-        <tbody id="summaryBody"></tbody>
+        <tbody>
+          <tr><td>NCR</td><td data-live="t0.ncr.c1" data-live-row="NCR" data-live-col="Overall · Total coverage">120</td><td data-live="t0.ncr.c2" data-live-row="NCR" data-live-col="Overall · Billed stores">21</td><td data-live="t0.ncr.c3" data-live-row="NCR" data-live-col="Overall · Total cases">50.86</td><td data-live="t0.ncr.c4" data-live-row="NCR" data-live-col="Overall · Total value">1.21 L</td><td data-live="t0.ncr.c5" data-live-row="NCR" data-live-col="August · Aug billed stores">3</td><td data-live="t0.ncr.c6" data-live-row="NCR" data-live-col="August · Aug cases">2.00</td><td data-live="t0.ncr.c7" data-live-row="NCR" data-live-col="September · Sep billed stores">2</td><td data-live="t0.ncr.c8" data-live-row="NCR" data-live-col="September · Sep cases">-0.22</td><td data-live="t0.ncr.c9" data-live-row="NCR" data-live-col="October · Oct billed stores">2</td><td data-live="t0.ncr.c10" data-live-row="NCR" data-live-col="October · Oct cases">0.06</td><td data-live="t0.ncr.c11" data-live-row="NCR" data-live-col="November · Nov billed stores">0</td><td data-live="t0.ncr.c12" data-live-row="NCR" data-live-col="November · Nov cases">0.00</td><td class="trend"></td></tr>
+          <tr><td>Gujarat</td><td data-live="t0.gujarat.c1" data-live-row="Gujarat" data-live-col="Overall · Total coverage">35</td><td data-live="t0.gujarat.c2" data-live-row="Gujarat" data-live-col="Overall · Billed stores">5</td><td data-live="t0.gujarat.c3" data-live-row="Gujarat" data-live-col="Overall · Total cases">4.00</td><td data-live="t0.gujarat.c4" data-live-row="Gujarat" data-live-col="Overall · Total value">0.10 L</td><td data-live="t0.gujarat.c5" data-live-row="Gujarat" data-live-col="August · Aug billed stores">2</td><td data-live="t0.gujarat.c6" data-live-row="Gujarat" data-live-col="August · Aug cases">0.50</td><td data-live="t0.gujarat.c7" data-live-row="Gujarat" data-live-col="September · Sep billed stores">0</td><td data-live="t0.gujarat.c8" data-live-row="Gujarat" data-live-col="September · Sep cases">0.00</td><td data-live="t0.gujarat.c9" data-live-row="Gujarat" data-live-col="October · Oct billed stores">0</td><td data-live="t0.gujarat.c10" data-live-row="Gujarat" data-live-col="October · Oct cases">0.00</td><td data-live="t0.gujarat.c11" data-live-row="Gujarat" data-live-col="November · Nov billed stores">1</td><td data-live="t0.gujarat.c12" data-live-row="Gujarat" data-live-col="November · Nov cases">0.67</td><td class="trend"></td></tr>
+          <tr><td>Tricity</td><td data-live="t0.tricity.c1" data-live-row="Tricity" data-live-col="Overall · Total coverage">11</td><td data-live="t0.tricity.c2" data-live-row="Tricity" data-live-col="Overall · Billed stores">4</td><td data-live="t0.tricity.c3" data-live-row="Tricity" data-live-col="Overall · Total cases">1.47</td><td data-live="t0.tricity.c4" data-live-row="Tricity" data-live-col="Overall · Total value">0.04 L</td><td data-live="t0.tricity.c5" data-live-row="Tricity" data-live-col="August · Aug billed stores">0</td><td data-live="t0.tricity.c6" data-live-row="Tricity" data-live-col="August · Aug cases">0.00</td><td data-live="t0.tricity.c7" data-live-row="Tricity" data-live-col="September · Sep billed stores">0</td><td data-live="t0.tricity.c8" data-live-row="Tricity" data-live-col="September · Sep cases">0.00</td><td data-live="t0.tricity.c9" data-live-row="Tricity" data-live-col="October · Oct billed stores">0</td><td data-live="t0.tricity.c10" data-live-row="Tricity" data-live-col="October · Oct cases">-0.19</td><td data-live="t0.tricity.c11" data-live-row="Tricity" data-live-col="November · Nov billed stores">0</td><td data-live="t0.tricity.c12" data-live-row="Tricity" data-live-col="November · Nov cases">0.00</td><td class="trend"></td></tr>
+          <tr><td>Bangalore</td><td data-live="t0.bangalore.c1" data-live-row="Bangalore" data-live-col="Overall · Total coverage">8</td><td data-live="t0.bangalore.c2" data-live-row="Bangalore" data-live-col="Overall · Billed stores">1</td><td data-live="t0.bangalore.c3" data-live-row="Bangalore" data-live-col="Overall · Total cases">0.00</td><td data-live="t0.bangalore.c4" data-live-row="Bangalore" data-live-col="Overall · Total value">0.00 L</td><td data-live="t0.bangalore.c5" data-live-row="Bangalore" data-live-col="August · Aug billed stores">0</td><td data-live="t0.bangalore.c6" data-live-row="Bangalore" data-live-col="August · Aug cases">-2.00</td><td data-live="t0.bangalore.c7" data-live-row="Bangalore" data-live-col="September · Sep billed stores">0</td><td data-live="t0.bangalore.c8" data-live-row="Bangalore" data-live-col="September · Sep cases">0.00</td><td data-live="t0.bangalore.c9" data-live-row="Bangalore" data-live-col="October · Oct billed stores">0</td><td data-live="t0.bangalore.c10" data-live-row="Bangalore" data-live-col="October · Oct cases">0.00</td><td data-live="t0.bangalore.c11" data-live-row="Bangalore" data-live-col="November · Nov billed stores">0</td><td data-live="t0.bangalore.c12" data-live-row="Bangalore" data-live-col="November · Nov cases">0.00</td><td class="trend"></td></tr>
+          <tr class="total-row"><td>Total</td><td data-live="t0.total.c1" data-live-row="Total" data-live-col="Overall · Total coverage">174</td><td data-live="t0.total.c2" data-live-row="Total" data-live-col="Overall · Billed stores">31</td><td data-live="t0.total.c3" data-live-row="Total" data-live-col="Overall · Total cases">56.33</td><td data-live="t0.total.c4" data-live-row="Total" data-live-col="Overall · Total value">1.34 L</td><td data-live="t0.total.c5" data-live-row="Total" data-live-col="August · Aug billed stores">5</td><td data-live="t0.total.c6" data-live-row="Total" data-live-col="August · Aug cases">0.50</td><td data-live="t0.total.c7" data-live-row="Total" data-live-col="September · Sep billed stores">2</td><td data-live="t0.total.c8" data-live-row="Total" data-live-col="September · Sep cases">-0.22</td><td data-live="t0.total.c9" data-live-row="Total" data-live-col="October · Oct billed stores">2</td><td data-live="t0.total.c10" data-live-row="Total" data-live-col="October · Oct cases">-0.13</td><td data-live="t0.total.c11" data-live-row="Total" data-live-col="November · Nov billed stores">1</td><td data-live="t0.total.c12" data-live-row="Total" data-live-col="November · Nov cases">0.67</td><td class="trend"></td></tr>
+        </tbody>
       </table>
     </div>
-  </section>
+  </div>
 
-  <section class="card fx" style="animation-delay:.1s">
-    <div class="card-head">
-      <div class="card-title">Outlet detail</div>
-      <div class="tools">
-        <span id="filterPill"></span>
-        <span class="count">Showing <b id="rowCount">0</b> outlets</span>
-        <span class="count listed-count">Billed <b id="billedCount">0</b></span>
-        <label class="search">
-          <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
-          <input id="search" type="search" placeholder="Search outlet, city or ERP ID" aria-label="Search outlets">
-        </label>
-        <button class="act" id="billedOnly" title="Show only stores with Billed Store Overall (AMJ-JAS-ON26) = 1">Billed only</button>
-        <button class="act" id="markAll" title="Mark every row in this view as listed">All Yes</button>
-        <button class="act" id="clearAll" title="Mark every row in this view as not listed">All No</button>
-        <button class="act primary" id="exportCsv" title="Download the table as CSV">Export CSV</button>
-        <span class="save-status" id="saveStatus" aria-live="polite"></span>
-      </div>
-    </div>
-    <div class="scroll">
-      <table class="detail">
-        <thead>
-          <tr id="detailHead">
-            <th class="l" data-k="region">Region <span class="ar">&#9650;</span></th>
-            <th class="l" data-k="dist">Serviced by <span class="ar">&#9650;</span></th>
-            <th class="l" data-k="location">Location <span class="ar">&#9650;</span></th>
-            <th class="l" data-k="city">City <span class="ar">&#9650;</span></th>
-            <th class="l" data-k="outlet">Outlet <span class="ar">&#9650;</span></th>
-            <th data-k="cases">Cases (AMJ-JAS-ON26) <span class="ar">&#9650;</span></th>
-            <th data-k="value">Value (AMJ-JAS-ON26) <span class="ar">&#9650;</span></th>
-            <th data-k="novCases">Nov cases <span class="ar">&#9650;</span></th>
-            <th data-k="billed">Billed <span class="ar">&#9650;</span></th>
-            <th data-k="listed">Listed <span class="ar">&#9650;</span></th>
-          </tr>
-        </thead>
-        <tbody id="detailBody"></tbody>
-        <tfoot id="detailFoot"></tfoot>
-      </table>
-    </div>
-    <div class="empty" id="emptyState" hidden>No outlets match this view.</div>
-  </section>
-
-  <footer class="foot">
-    Sourced from MT_REGIONAL_GUITHUB.xlsx &middot; billed = &ldquo;Billed Store Overall (AMJ-JAS-ON26)&rdquo; flag 1 &middot; click any location above to filter the outlet detail.<br>
-    &ldquo;Listed&rdquo; is not present in the source file &mdash; it is a user-set marker saved in this browser.
-  </footer>
-</div>
+  <div class="footnote">
+    <span class="src">Source: Oli Ohh DCR 30 Nov · Retailer SKU Wise Value (Type = MT Regional). Negative cases = returns / credit notes. Trend = Aug→Nov cases, arrow compares Nov with Oct.</span>
+    <span id="genline"></span>
+  </div>
 
 <script>
-const DATA = {"summary": [{"region": "North", "location": "NCR", "totalStores": 120, "billedStores": 21, "cases": 50.86, "value": 121048.84, "novBilled": 0, "novCases": 0}, {"region": "West", "location": "GUJARAT", "totalStores": 34, "billedStores": 4, "cases": 3.33, "value": 7885.97, "novBilled": 0, "novCases": 0}, {"region": "North", "location": "Tricity", "totalStores": 11, "billedStores": 4, "cases": 1.47, "value": 3691.5, "novBilled": 0, "novCases": 0}, {"region": "South", "location": "Karnataka", "totalStores": 8, "billedStores": 1, "cases": 0, "value": -0.2, "novBilled": 0, "novCases": 0}, {"region": null, "location": "Rest Of India", "totalStores": null, "billedStores": null, "cases": null, "value": null, "novBilled": null, "novCases": null}, {"region": null, "location": "Total", "totalStores": 173, "billedStores": 30, "cases": 55.67, "value": 132626.11, "novBilled": 0, "novCases": 0}], "detail": [{"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "NAMH MEDITECH PRIVATE LIMITED(Jodhpur)", "erp": "VTGUJ_G0396", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "NAMH MEDITECH PRIVATE LIMITED(Satelight)", "erp": "VTGUJ_G0397", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "NAMH MEDITECH PRIVATE LIMITED(Science City)", "erp": "VTGUJ_G0398", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SUPERCENTRE RETAILHUB PRIVATE LIMITED(Rajvi Icon)", "erp": "VTGUJ_G0393", "seller": "Jayprakash", "cases": 0.67, "value": 1541.98, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SUPERCENTRE RETAILHUB PRIVATE LIMITED(Atlantis One)", "erp": "VTGUJ_G0394", "seller": "Jayprakash", "cases": 0.83, "value": 1983.1, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SUPERCENTRE RETAILHUB PRIVATE LIMITED(Vraj Vihar 3)", "erp": "VTGUJ_G0395", "seller": "Jayprakash", "cases": 1.17, "value": 2818.91, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SHREEJI KAJUWALA AND DRY FRUITS(Prahladnagar)", "erp": "VTGUJ_G0380", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SHREEJI KAJUWALA AND DRY FRUITS(Abhishek Complex)", "erp": "VTGUJ_G0381", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SHREEJI KAJUWALA AND DRY FRUITS(Time Square Building)", "erp": "VTGUJ_G0382", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "DANGEE DUMS LIMITED", "erp": "VTGUJ_G0401", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Vadodara", "outlet": "CHANDAN SUPER MART", "erp": "VTGVD_01008", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Vadodara", "outlet": "CHANDAN SUPER MARKET (Mota Mava)", "erp": "VTGVD_01058", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Vadodara", "outlet": "CHANDAN SUPER MARKET ( Amin Marg)", "erp": "VTGVD_01059", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "MAGSON RETAIL AND DISTRIBUTION LIMITED", "erp": "VTGUJ_G0389", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Surat", "outlet": "TIGMON FOODS LLP", "erp": "VTGUJ_G0390", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SUPREME TRADERS", "erp": "VTGUJ_G0392", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SHREEJI KAJUWALA & DRYFRUITS SOUTH BOPAL", "erp": "VTGUJ_G0411", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SUPREME TRADERS - SCIENCE CITY", "erp": "VTGUJ_G0415", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SUPERCENTER RETAIL HUB PVT LTD- MEMNAGAR", "erp": "VTGUJ_G0417", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "NAMAH MEDTECH PVT LTD", "erp": "VTGUJ_G0444", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SUPREME TRADERS - Chankyapuri", "erp": "VTGUJ_G0445", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SUPREME TRADERS - NIKOL", "erp": "VTGUJ_G0446", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Gandhinagar", "outlet": "SUPREME TRADERS INFOCITY", "erp": "VTGUJ_G0452", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SUPERCENTRE RETAILHUB PRIVATE LIMITED", "erp": "VTGUJ_G0468", "seller": "Jayprakash", "cases": 0.67, "value": 1541.98, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "NAMH MEDITECH PRIVATE LIMITED", "erp": "VTGUJ_G0469", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SUPREME TRADERS-STC", "erp": "VTGUJ_G0471", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SUPREME TRADERS- TIMS SQUARE 2", "erp": "VTGUJ_G0472", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Disa", "outlet": "SUPREME TRADERS- Tragad Road", "erp": "VTGUJ_G0474", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Rajkot", "outlet": "YAMUNAJI ENTERPRISE- NAMH WELLNESS", "erp": "VTGUJ_G0492", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "PURVI ENTERPRISE- NAMH WELLNESS", "erp": "VTGUJ_G0494", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SUPREME TRADERS-NARODA", "erp": "VTGUJ_G0512", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "SUPREME TRADERS-MONEYPLANT", "erp": "VTGUJ_G0513", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "MIRACLE MEDICO  (NAMH WELLNESS KUDASAN)", "erp": "VTGUJ_G0384", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "West", "dist": "Synergy Trade Tricks", "location": "GUJARAT", "city": "Ahmedabad", "outlet": "LANDCRAFT RETAIL PVT LTD (FOOD SQUARE)", "erp": "VTGUJ_G0386", "seller": "Jayprakash", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Chandigarh", "location": "Tricity", "city": "Chandigarh", "outlet": "Punjab Stores", "erp": "VTLND_00062", "seller": "Jitendra Gupta", "cases": 0.33, "value": 835.81, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Chandigarh", "location": "Tricity", "city": "Mohali", "outlet": "Punjab Store(Mohali)", "erp": "VTLND_00055", "seller": "Jitendra Gupta", "cases": 0.67, "value": 1671.62, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Chandigarh", "location": "Tricity", "city": "Chandigarh", "outlet": "Sindhi Sweets (Sector 17)", "erp": "VTLND_00032", "seller": "Jitendra Gupta", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Chandigarh", "location": "Tricity", "city": "Chandigarh", "outlet": "NUFARM MARKET LLP (Sec-20)", "erp": "VTCHD_N0073", "seller": "Jitendra Gupta", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Chandigarh", "location": "Tricity", "city": "Chandigarh", "outlet": "NUFARM MARKET LLP (Sec.-15)", "erp": "VTCHD_N0072", "seller": "Jitendra Gupta", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Chandigarh", "location": "Tricity", "city": "Panchkula", "outlet": "ABNI ENTERPRISES", "erp": "VTCHD_N0380", "seller": "Jitendra Gupta", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Chandigarh", "location": "Tricity", "city": "Panchkula", "outlet": "ABNI ENTERPRISES (JS Wholesale )", "erp": "VTCHD_N0381", "seller": "Jitendra Gupta", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Chandigarh", "location": "Tricity", "city": "Panchkula", "outlet": "ABNI ENTERPRISES (JS Wholesale )", "erp": "VTCHD_N0382", "seller": "Jitendra Gupta", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Chandigarh", "location": "Tricity", "city": "Mohali", "outlet": "NEW MODERN BAZAAR DEPARTMENTAL STORES PVT. LTD", "erp": "VTCHD_N0384", "seller": "Jitendra Gupta", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Chandigarh", "location": "Tricity", "city": "Panchkula", "outlet": "M/S ABHYUDAY FOOD ENTERPRISES", "erp": "VTCHD_N0392", "seller": "Jitendra Gupta", "cases": 0.33, "value": 835.81, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Chandigarh", "location": "Tricity", "city": "Chandigarh", "outlet": "ABHYUDAY ESSENTIALS (CHANDIGARH)", "erp": "VTCHD_N0394", "seller": "Jitendra Gupta", "cases": 0.14, "value": 348.26, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Garg Dastak ( Sec-54 Gurgaon  )", "erp": "VTLND_01376", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Marche Retail Pvt Ltd (South Point Mall)", "erp": "VTLND_00831", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Marche Retail Pvt Ltd (Good Earth)", "erp": "VTLND_00828", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Marche Retail Pvt Ltd (Dlf Galleria)", "erp": "VTLND_00829", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Ssm Retail Pvt Ltd(Sector-50)", "erp": "VTLND_01026", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "Honey Money Top (DLF Farms )", "erp": "VTLND_01051", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "New Modern Bazaar Dept Store Pvt Ltd Arjun Marg", "erp": "VTLND_01113", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "New Modern Bazaar Dept Store Pvt Ltd (SECTOR 16)", "erp": "VTLND_01103", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Ssm Retail Pvt Ltd(Sec-70)", "erp": "VTLND_01106", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "New Modern Bazaar Dept Store Pvt Ltd ( CYBER CITY )", "erp": "VTLND_01105", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "New Modern Bazaar Dept Store Pvt Ltd(Dwarka Sec-12A)", "erp": "VTLND_01108", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "New Modern Bazaar Dept Store Pvt Ltd Sector 65 Gurgaon", "erp": "VTLND_01110", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "New Modern Bazaar Dept Store Pvt Ltd (Saket)", "erp": "VTLND_01102", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "New Modern Bazaar Dept Store Pvt Ltd Nfc New Delhi", "erp": "VTLND_01121", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Honey Money Top", "erp": "VTLND_00383", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Ssm Retailpvt Ltd(Sec-49)", "erp": "VTLND_00402", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Garg Dastak(DLF 1, Gurugram)", "erp": "VTLND_00974", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "New Modern Bazaar Kalish Colony New A11", "erp": "VTLND_01111", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "New Modern Bazaar Dept Store Pvt Ltd New(SS Plaza)", "erp": "VTLND_01112", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "New Modern Bazaar Dept Store Pvt Ltd Mall Road", "erp": "VTLND_01116", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "New Modern Bazaar Dept Store Pvt Ltd Green Park", "erp": "VTLND_01117", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "New Modern Bazaar Dept Store Pvt Ltd Basant Lok", "erp": "VTLND_01120", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "New Modern Bazaar Dept Store Pvt. Ltd. (Sec-129)", "erp": "VTLND_01419", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "Shreejee Foods", "erp": "VTLND_01019", "seller": "Bedanand Kamat", "cases": 1, "value": 2368.13, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "New Modern Bazaar Departmental Stores Pvt Ltd(IGI Airpot Aerocity)", "erp": "VTLND_01471", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "New Modern Bazaar Dept Store Pvt Ltd D-20Defence Colony", "erp": "VTLND_01115", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "Marche Retail Pvt Ltd Mall Of India Sector-18", "erp": "VTLND_01443", "seller": "Bedanand Kamat", "cases": 0.67, "value": 1857.36, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "M/S Freshlee Retail Private Limited", "erp": "VTLND_00982", "seller": "Bedanand Kamat", "cases": 10, "value": 23684.13, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "Om Daily Needs Retailing Pvt Ltd", "erp": "VTLND_00230", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "Honey Money Top (Taimoor Nagar )", "erp": "VTLND_00983", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Daily Needs (Sec-53 )", "erp": "VTLND_00382", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "Marche Retail Pvt Ltd (Khasra No 712/1)-Chattarpur,Delhi", "erp": "VTLND_00836", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "Marche Retail Pvt Ltd Noida (Gf Shop No 03&03A)", "erp": "VTLND_01123", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Ssm Retail Pvt. Ltd(Sector-46)", "erp": "VTLND_01387", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Ghaziabad", "outlet": "Daily Needs( sec-9, vaishali)", "erp": "VTLND_00673", "seller": "Bedanand Kamat", "cases": 1, "value": 2452.27, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "37 Krishna Super Marche", "erp": "VTNOI_N0139", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "NEW MODERN BAZAAR DEPARTMENTAL STORES SECTOR 85", "erp": "VTNOI_N0201", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "NEEDS RETAIL", "erp": "VTNOI_N0215", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "CP WHOLESALE INDIA PRIVATE LIMITED (LOTS) (NOIDA)", "erp": "VTNOI_N0265", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "CP WHOLESALE INDIA PRIVATE LIMITED (LOTS)(SOUTH DELHI)", "erp": "VTNOI_N0263", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "SILVER ARROW AUTOMOBILES PRIVATE LIMITED (MERCEDES BENZ)(SEC.8 NOIDA)", "erp": "VTNOI_N0298", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "T&T MOTORS PRIVATE LIMITED(Mercedes Benz Delhi)", "erp": "VTNOI_N0301", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "MARCHE RETAIL PVT LTD(Faridabad)", "erp": "VTNOI_N0336", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "Marche Retails (P) LTd(SOUTH DELHI)", "erp": "VTNOI_N0337", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "FOODSTORIES PRIVATE LIMITED", "erp": "VTNOI_N0349", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Faridabad", "outlet": "SHOP EXPRESS LDA 24/7", "erp": "VTNOI_N0351", "seller": "Bedanand Kamat", "cases": 1, "value": 2368.13, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "Marche Retails (P) LTd", "erp": "VTNOI_N0364", "seller": "Bedanand Kamat", "cases": 0.67, "value": 1857.36, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "NEW MODERN BAZAAR DEPARTMENTAL STORES PRIVATE LIMITED (SEC- 43)", "erp": "VTNOI_N0377", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "MARCHE RETAIL PVT LTD sec-42 gur", "erp": "VTNOI_N0383", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "SHOP EXPRESS LDA", "erp": "VTNOI_N0387", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "SHOP EXPRESS LDA(HUDA MARKET", "erp": "VTNOI_N0390", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "NEW MODERN BAZAAR DEPARTMENTAL STORE PVT LTD. G.K", "erp": "VTNOI_N0403", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Faridabad", "outlet": "NEW MODERN BAZAR (FARIDABAD)", "erp": "VTNOI_N0420", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Faridabad", "outlet": "SHOP EXPRESS", "erp": "VTNOI_N0441", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Delhi", "outlet": "Marche Retails (P) LTd", "erp": "VTNOI_N0461", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "M/S Freshlee Retail Pvt Ltd Sector 51", "erp": "VTNOI_N0474", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "M/S Freshlee Retail Pvt Ltd Surajpur", "erp": "VTNOI_N0475", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "Worldwide delight Pvt Ltd", "erp": "VTNOI_N0478", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "NUTS N MORE", "erp": "VTNOI_N0479", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "NUTS N MORE (Rajouri Garden)", "erp": "VTNOI_N0480", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "NUTS N MORE (Paschim Vihar)", "erp": "VTNOI_N0481", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Ghaziabad", "outlet": "Worldwide delight Pvt Ltd (Indirapuram)", "erp": "VTNOI_N0482", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "Geom365 (VASANT KUNJ)", "erp": "VTNOI_N0484", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "Geom365 (AEROCITY)", "erp": "VTNOI_N0485", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "Geom365 (MAHIPALPUR)", "erp": "VTNOI_N0486", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "Geom365 (DHAULA KUAN)", "erp": "VTNOI_N0487", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "Geom365 (VIKASHPURI)", "erp": "VTNOI_N0488", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Geom365 (GGN -SEC.82)", "erp": "VTNOI_N0489", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "Geom365 (NOIDA 104)", "erp": "VTNOI_N0490", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "Geom365 (GREEN PARK)", "erp": "VTNOI_N0491", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "Geom365 (CHHATARPUR)", "erp": "VTNOI_N0492", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "Geom365 (Noida Alpha -1)", "erp": "VTNOI_N0493", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "SHOP EXPRESS LDA 24x7", "erp": "VTNOI_N0494", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Ssm Retailpvt Ltd(Sec-82)", "erp": "VTNOI_N0498", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "SSM RETAIL FOUR LLP", "erp": "VTNOI_N0513", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "GEOM365( UDYOG VIHAR)", "erp": "VTNOI_N0521", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "GEOM365( AMBIENCE MALL)", "erp": "VTNOI_N0522", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "GEOM365(ADCHINI)", "erp": "VTNOI_N0524", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "GEOM365(SUBROTO PARK)", "erp": "VTNOI_N0525", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "GEOM365(DARYA GANJ)", "erp": "VTNOI_N0526", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "GEOM365(C.P)", "erp": "VTNOI_N0527", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "SHOP EXPRESS 24 X7 PRIVATE LIMITED", "erp": "VTNOI_N0528", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "GEOMETT BOX PRIVATE LIMITED(Okhla)", "erp": "VTNOI_N0529", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "GEOMETT BOX PRIVATE LIMITED(Convenience store)", "erp": "VTNOI_N0530", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "SHOP EXPRESS 24 X7 PRIVATE LIMITED", "erp": "VTNOI_N0534", "seller": "Bedanand Kamat", "cases": 1, "value": 2368.13, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Delhi", "outlet": "NEW MODERN BAZAAR DEPARTMENT STORE P LTD", "erp": "VTNOI_N0546", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "New Delhi", "outlet": "NEW MODERN BAZAAR DEPARTMENT STORE P LTD", "erp": "VTNOI_N0547", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "MARCHE RETAIL PVT LTD", "erp": "VTNOI_N0549", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "SSM RETAIL PRIVATE LIMITED SEC 55", "erp": "VTNOI_N0551", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "SSM RETAIL PRIVATE LIMITED(Sec 66)", "erp": "VTNOI_N0580", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Sodhi's Super Market (SSM RETAIL SIX LLP)", "erp": "VTNOI_N0583", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "FOODSTORIES PRIVATE LIMITED", "erp": "VTNOI_N0603", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Shop Express 24*7 Private Limited", "erp": "VTNOI_N0623", "seller": "Bedanand Kamat", "cases": 1, "value": 2368.13, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "Geom365 41, IOCL", "erp": "VTNOI_N0634", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Delhi", "outlet": "Geom365 ( Paschim Vihar)", "erp": "VTNOI_N0635", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Delhi", "outlet": "Geom365( Pitampura )", "erp": "VTNOI_N0636", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "ALTAMASH ENTERPRISES", "erp": "VTNOI_N0642", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Sodhis Super Market", "erp": "VTNOI_N0648", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "SSM RETAIL ONE LLP (Sec 23)", "erp": "VTNOI_N0654", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "SSM RETAIL TWO LLP (Sec-15)", "erp": "VTNOI_N0655", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "SHREEJEE FOODS - 121", "erp": "VTNOI_N0670", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "M/S R R Management Consultants Pvt Ltd", "erp": "VTNOI_N0674", "seller": "Mukesh Kumar", "cases": 2, "value": 4736.83, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Delhi", "outlet": "Kondli Bazar Private Limited", "erp": "VTNOI_N0675", "seller": "Bedanand Kamat", "cases": 20, "value": 47368.26, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "Aggarwal Store", "erp": "VTNOI_N0689", "seller": "Bedanand Kamat", "cases": 2, "value": 4736.83, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "Safety Store", "erp": "VTNOI_N0707", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Ghaziabad", "outlet": "Baburam Bizcorp Llp", "erp": "VTNOI_N0720", "seller": "Bedanand Kamat", "cases": 1.33, "value": 3203.94, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "G One Super Mart", "erp": "VTNOI_N0737", "seller": "Bedanand Kamat", "cases": 0.33, "value": 835.81, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Ghaziabad", "outlet": "Naseem Gen Store *", "erp": "VTNOI_N0746", "seller": "Bedanand Kamat", "cases": 1, "value": 2451.72, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Ghaziabad", "outlet": "Master Ji Departmental Store *", "erp": "VTNOI_N0749", "seller": "Bedanand Kamat", "cases": 0.33, "value": 835.62, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "MANDAVI ENTERPRISE", "erp": "VTNOI_N0763", "seller": "Bedanand Kamat", "cases": 1, "value": 2451.72, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Noida", "outlet": "Kiranewala", "erp": "VTNOI_N0770", "seller": "Bedanand Kamat", "cases": 1, "value": 2367.85, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Ghaziabad", "outlet": "Modern Stores", "erp": "VTNOI_N0771", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Ghaziabad", "outlet": "United Super Store", "erp": "VTNOI_N1016", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Mumbai", "outlet": "FOODSTORIES PRIVATE LIMITED( SAKI VIHAR)", "erp": "VTNOI_N1870", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Andheri", "outlet": "FOODSTORIES PRIVATE LIMITED( ANDHERI (WEST))", "erp": "VTNOI_N1871", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Bandra", "outlet": "FOODSTORIES PRIVATE LIMITED( BANDRA)", "erp": "VTNOI_N1872", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "Sodhi Super Market (Sec-46 Old)", "erp": "VTNOI_N1873", "seller": "Bedanand Kamat", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Ghaziabad", "outlet": "V D H STORE", "erp": "VTLND_00200", "seller": "Veerendra", "cases": 5.03, "value": 11775.44, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Gurgaon", "outlet": "ELIXDOTE FOODS LLP (GREENR 32nd AVENUE GURGAON)", "erp": "VTNOI_N1885", "seller": "Bedanand Kamat", "cases": 0.25, "value": 480.59, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "North", "dist": "VTC Noida", "location": "NCR", "city": "Vadodara", "outlet": "BE GREENR JALSO FOODS LLP(ALEMBIC CITY)", "erp": "VTNOI_N1889", "seller": "Bedanand Kamat", "cases": 0.25, "value": 480.59, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "South", "dist": "VTC Bangalore", "location": "Karnataka", "city": "Bangalore", "outlet": "BISHNOI ENTERPRISES (DILKHUSH)", "erp": "VTBAN_N001", "seller": "Nitin", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "South", "dist": "VTC Bangalore", "location": "Karnataka", "city": "Bangalore", "outlet": "BECCABERRY INTERNATIONAL", "erp": "VTBAN_N002", "seller": "Nitin", "cases": 0, "value": -0.2, "billed": 1, "novCases": 0, "novBilled": 0}, {"region": "South", "dist": "VTC Bangalore", "location": "Karnataka", "city": "Bangalore", "outlet": "DRY FRUIT GALLERY", "erp": "VTBAN_N003", "seller": "Nitin", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "South", "dist": "VTC Bangalore", "location": "Karnataka", "city": "Bangalore", "outlet": "KASHMIRA DRY FRUIT", "erp": "VTBAN_N008", "seller": "Nitin", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "South", "dist": "VTC Bangalore", "location": "Karnataka", "city": "Bangalore", "outlet": "AQSA DRY FRUIT", "erp": "VTBAN_N217", "seller": "Nitin", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "South", "dist": "VTC Bangalore", "location": "Karnataka", "city": "Bangalore", "outlet": "AQSA DRY FRUIT", "erp": "VTBAN_N218", "seller": "Nitin", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "South", "dist": "VTC Bangalore", "location": "Karnataka", "city": "Bangalore", "outlet": "AQSA DRY FRUIT", "erp": "VTBAN_N219", "seller": "Nitin", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}, {"region": "South", "dist": "VTC Bangalore", "location": "Karnataka", "city": "Bangalore", "outlet": "AQSA DRY FRUIT", "erp": "VTBAN_N220", "seller": "Nitin", "cases": 0, "value": 0, "billed": 0, "novCases": 0, "novBilled": 0}]};
-DATA.detail.forEach((d,i)=>{ d._id = d.erp || ("row"+i); });
-const NAMED = ["NCR","GUJARAT","Tricity","Karnataka"];
-
-const LS_KEY = "mtreg_listed_v2";
-let listedState = {};
-let storageOK = false;
-try{
-  const t="__mtreg_test__"; localStorage.setItem(t,"1"); localStorage.removeItem(t);
-  storageOK = true;
-  const raw = localStorage.getItem(LS_KEY); if(raw) listedState = JSON.parse(raw)||{};
-}catch(e){ storageOK = false; }
-
-let saveTimer=null;
-function flashSaved(){
-  const el=document.getElementById("saveStatus"); if(!el) return;
-  if(storageOK){ el.className="save-status ok"; el.textContent="Saved"; }
-  else{ el.className="save-status warn"; el.textContent="Saved for this session"; }
-  el.style.opacity="1";
-  clearTimeout(saveTimer);
-  saveTimer=setTimeout(()=>{ el.style.opacity=".55"; }, 1600);
-}
-function saveListed(){
-  try{ localStorage.setItem(LS_KEY, JSON.stringify(listedState)); }catch(e){}
-  flashSaved();
-}
-const isListed = id => !!listedState[id];
-function setListed(id,val){ if(val) listedState[id]=1; else delete listedState[id]; saveListed(); }
-
-const fmt = n => (n===null||n===undefined||n==="") ? "" : (Math.round(n*100)/100).toLocaleString("en-IN");
-const fmtC = n => {
-  if(n===null||n===undefined) return '<span class="muted">&mdash;</span>';
-  if(n===0) return '<span class="zero">0</span>';
-  return (Math.round(n*100)/100).toLocaleString("en-IN",{minimumFractionDigits:0,maximumFractionDigits:2});
-};
-const fmtV = n => {
-  if(n===null||n===undefined) return '<span class="muted">&mdash;</span>';
-  if(n===0) return '<span class="zero">0</span>';
-  return "\u20B9"+Math.round(n).toLocaleString("en-IN");
-};
-const regClass = r => "reg-tag reg-" + (r||"");
-
-function detailRowsFor(loc){
-  if(loc==="Total") return DATA.detail;
-  if(loc==="Rest Of India") return DATA.detail.filter(d=>!NAMED.includes(d.location));
-  return DATA.detail.filter(d=>d.location===loc);
-}
-
-let selected = "Total";
-let currentRows = [];
-let sortKey = null, sortDir = 1;
-let query = "";
-let billedOnly = false;
-
-document.getElementById("stampAcc").textContent = DATA.detail.length;
-document.getElementById("stampLoc").textContent = new Set(DATA.detail.map(d=>d.location)).size;
-
-const sbody = document.getElementById("summaryBody");
-DATA.summary.forEach(row=>{
-  const tr = document.createElement("tr");
-  tr.dataset.loc = row.location;
-  if(row.location==="Total") tr.classList.add("total-row");
-  const ratio = (row.totalStores && row.billedStores!=null)
-      ? Math.min(1, row.billedStores/row.totalStores) : null;
-  tr.innerHTML = `
-    <td class="l">${row.region ? `<span class="${regClass(row.region)}">${row.region}</span>` : `<span class="muted">&mdash;</span>`}</td>
-    <td class="l">
-      <span class="loc-cell"><span class="dot" style="background:${dotColor(row)}"></span>${row.location}
-      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></span>
-    </td>
-    <td>${row.totalStores!=null?fmt(row.totalStores):'<span class="muted">&mdash;</span>'}</td>
-    <td>${row.billedStores!=null
-        ? `<span class="mini">${fmt(row.billedStores)}<span class="bar"><i style="width:${(ratio*100).toFixed(0)}%"></i></span></span>`
-        : '<span class="muted">&mdash;</span>'}</td>
-    <td>${fmtC(row.cases)}</td>
-    <td>${fmtV(row.value)}</td>
-    <td>${row.novBilled!=null?fmtC(row.novBilled):'<span class="muted">&mdash;</span>'}</td>
-    <td>${fmtC(row.novCases)}</td>`;
-  tr.addEventListener("click", ()=>select(row.location));
-  sbody.appendChild(tr);
-});
-
-function dotColor(row){
-  const m={North:"var(--north)",South:"var(--south)",West:"var(--west)",East:"var(--east)",Central:"var(--central)"};
-  return m[row.region] || "var(--ink-faint)";
-}
-
-function select(loc){
-  selected = loc;
-  [...sbody.children].forEach(tr=>tr.classList.toggle("sel", tr.dataset.loc===loc));
-  render();
-}
-
-document.getElementById("detailHead").addEventListener("click", e=>{
-  const th = e.target.closest("th"); if(!th) return;
-  const k = th.dataset.k;
-  if(sortKey===k){ sortDir*=-1; } else { sortKey=k; sortDir=1; }
-  [...document.querySelectorAll("#detailHead th")].forEach(h=>h.classList.remove("up","dn"));
-  th.classList.add(sortDir===1?"up":"dn");
-  render();
-});
-
-document.getElementById("search").addEventListener("input", e=>{
-  query = e.target.value.trim().toLowerCase();
-  render();
-});
-
-document.getElementById("billedOnly").addEventListener("click", e=>{
-  billedOnly = !billedOnly;
-  e.currentTarget.classList.toggle("on", billedOnly);
-  render();
-});
-
-const dbody = document.getElementById("detailBody");
-const dfoot = document.getElementById("detailFoot");
-function render(){
-  let rows = detailRowsFor(selected).slice();
-  if(billedOnly) rows = rows.filter(d=>d.billed===1);
-  if(query){
-    rows = rows.filter(d =>
-      (d.outlet||"").toLowerCase().includes(query) ||
-      (d.city||"").toLowerCase().includes(query) ||
-      (d.erp||"").toLowerCase().includes(query));
-  }
-  if(sortKey){
-    rows.sort((a,b)=>{
-      if(sortKey==="listed") return (isListed(a._id)-isListed(b._id))*sortDir;
-      let x=a[sortKey], y=b[sortKey];
-      if(typeof x==="number" || typeof y==="number"){ x=x??-Infinity; y=y??-Infinity; return (x-y)*sortDir; }
-      return String(x||"").localeCompare(String(y||""))*sortDir;
-    });
-  }
-  currentRows = rows;
-
-  const pill = document.getElementById("filterPill");
-  if(selected==="Total"){ pill.innerHTML=""; }
-  else{
-    pill.innerHTML = `<span class="pill">${selected}
-      <span class="x" title="Clear filter" role="button" tabindex="0">
-        <svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="#0b5b55" stroke-width="3"><path d="M5 5l14 14M19 5L5 19"/></svg>
-      </span></span>`;
-    const x = pill.querySelector(".x");
-    x.addEventListener("click", ()=>select("Total"));
-    x.addEventListener("keydown", ev=>{ if(ev.key==="Enter"||ev.key===" ") select("Total"); });
-  }
-
-  document.getElementById("rowCount").textContent = rows.length;
-  document.getElementById("billedCount").textContent = rows.reduce((s,d)=>s+(d.billed===1?1:0),0);
-
-  const empty = document.getElementById("emptyState");
-  if(rows.length===0){ dbody.innerHTML=""; dfoot.innerHTML=""; empty.hidden=false; return; }
-  empty.hidden=true;
-
-  dbody.innerHTML = rows.map(d=>{
-    const on = isListed(d._id);
-    return `
-    <tr class="${d.billed===1?'is-billed':''}">
-      <td class="l">${d.region?`<span class="${regClass(d.region)}">${d.region}</span>`:''}</td>
-      <td class="l muted">${d.dist||''}</td>
-      <td class="l">${d.location||''}</td>
-      <td class="l">${d.city||''}</td>
-      <td class="l acct">${esc(d.outlet||'')}<span class="erp">${d.erp||''}</span></td>
-      <td>${fmtC(d.cases)}</td>
-      <td>${fmtV(d.value)}</td>
-      <td>${fmtC(d.novCases)}</td>
-      <td><span class="flag ${d.billed===1?'y':'n'}">${d.billed===1?'Billed':'&mdash;'}</span></td>
-      <td class="listed-cell">
-        <button class="toggle ${on?'on':''}" data-id="${d._id}" role="switch" aria-checked="${on}" aria-label="Listed status for ${esc(d.outlet||'')}">
-          <span class="knob"></span>${on?'Yes':'No'}
-        </button>
-      </td>
-    </tr>`;}).join("");
-
-  const caseSum = rows.reduce((s,d)=>s+(d.cases||0),0);
-  const valSum  = rows.reduce((s,d)=>s+(d.value||0),0);
-  const octSum  = rows.reduce((s,d)=>s+(d.novCases||0),0);
-  const billedN = rows.reduce((s,d)=>s+(d.billed===1?1:0),0);
-  const listedN = rows.reduce((s,d)=>s+(isListed(d._id)?1:0),0);
-  dfoot.innerHTML = `<tr>
-    <td class="l" colspan="5">${rows.length} outlet${rows.length!==1?'s':''}</td>
-    <td>${fmtC(Math.round(caseSum*100)/100)}</td>
-    <td>${fmtV(valSum)}</td>
-    <td>${fmtC(Math.round(octSum*100)/100)}</td>
-    <td>${billedN} billed</td>
-    <td class="l">${listedN} Yes</td>
-  </tr>`;
-}
-
-function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-
-dbody.addEventListener("click", e=>{
-  const btn = e.target.closest(".toggle"); if(!btn) return;
-  const id = btn.dataset.id;
-  setListed(id, !isListed(id));
-  render();
-});
-
-document.getElementById("markAll").addEventListener("click", ()=>{
-  currentRows.forEach(d=>setListed(d._id,true)); render();
-});
-document.getElementById("clearAll").addEventListener("click", ()=>{
-  currentRows.forEach(d=>setListed(d._id,false)); render();
-});
-
-document.getElementById("exportCsv").addEventListener("click", ()=>{
-  const cols = [["region","Region"],["dist","Serviced by"],["location","Location"],
-    ["city","City"],["outlet","Outlet"],["erp","Outlet ERP ID"],["seller","Seller"],
-    ["cases","Case Overall (AMJ-JAS-ON26)"],["value","Value Overall (AMJ-JAS-ON26)"],
-    ["novCases","Oli Ohh Sale Case (Nov)"],["novBilled","Nov Billed"],
-    ["billed","Billed Store Overall (AMJ-JAS-ON26)"]];
-  const q = v => { v = (v==null?"":String(v)); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; };
-  let csv = cols.map(c=>c[1]).concat("Listed").join(",")+"\n";
-  currentRows.forEach(d=>{
-    csv += cols.map(c=>q(d[c[0]])).concat(isListed(d._id)?"Yes":"No").join(",")+"\n";
-  });
-  const blob = new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `mt-regional-${selected.replace(/\s+/g,"_")}.csv`;
-  document.body.appendChild(a); a.click(); a.remove();
-});
-
-select("Total");
-(function(){
-  const el=document.getElementById("saveStatus");
-  if(!storageOK){ el.className="save-status warn"; el.textContent="Saved for this session"; el.style.opacity=".85"; }
-  else if(Object.keys(listedState).length){ el.className="save-status ok"; el.textContent="Marks restored"; el.style.opacity=".7"; }
-})();
+  document.getElementById('genline').textContent =
+    "Generated " + new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
 </script>
+<script>window.REPORT_CFG={channel:'MT Regional',cols:{cov:1,billed:2,cases:3},months:[{m:'Aug',b:5,c:6},{m:'Sep',b:7,c:8},{m:'Oct',b:9,c:10},{m:'Nov',b:11,c:12}]};</script>
+<script src="report-insights.js" defer></script>
+<script src="live-sync.js" defer></script>
 </body>
 </html>
