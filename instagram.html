@@ -3,309 +3,239 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TV Dashboard - Instagram Insights</title>
+    <title>Instagram Report Card · Oli Ohh</title>
     <style>
         :root {
             --bg: #05070f;
             --card: #0f1524;
+            --card2: #141b2d;
+            --line: rgba(255, 255, 255, 0.07);
             --pink: #ec4899;
+            --pink-soft: #f59ad0;
             --purple: #8b5cf6;
             --text: #f3f4f6;
             --muted: #9ca3af;
             --green: #10b981;
+            --red: #f87171;
+            --amber: #fbbf24;
         }
-
         * { box-sizing: border-box; margin: 0; padding: 0; }
-
         body {
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-            padding: 2vh 2vw;
-            overflow: hidden; /* Prevents scrolling on TV screens */
+            background: var(--bg); color: var(--text);
+            min-height: 100vh; padding: 2vh 2vw 3vh;
+            font-variant-numeric: tabular-nums;
         }
 
-        /* Compact Header with Home Button Alignment */
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            height: 8vh;
-            border-bottom: 2px solid rgba(255, 255, 255, 0.05);
-            padding-bottom: 1vh;
-            margin-bottom: 2vh;
-        }
+        /* Header */
+        header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+                 border-bottom: 2px solid var(--line); padding-bottom: 1.4vh; margin-bottom: 2vh; }
+        .header-left { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+        .home-btn { display: inline-flex; align-items: center; background: rgba(255,255,255,.07); color: var(--text);
+                    text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; font-size: 1.05rem;
+                    border: 1px solid rgba(255,255,255,.1); transition: .2s; }
+        .home-btn:hover { background: rgba(255,255,255,.15); }
+        .home-btn svg { width: 20px; height: 20px; margin-right: 8px; fill: currentColor; }
+        h1 { font-size: 2.1rem; font-weight: 800; letter-spacing: -.5px;
+             background: linear-gradient(90deg, var(--pink), var(--purple)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+        .period { color: var(--muted); font-size: .9rem; margin-top: 2px; }
+        .header-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .chip { font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 7px 14px; border-radius: 999px; }
+        .chip.period-chip { background: rgba(255,255,255,.06); color: var(--muted); border: 1px solid var(--line); }
+        .chip.verdict { background: rgba(251,191,36,.14); color: var(--amber); }
 
-        .header-left {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
+        /* KPI report card */
+        .kpis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.2vw; margin-bottom: 2vh; }
+        .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 2vh 1.2vw; position: relative; overflow: hidden; }
+        .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--muted); opacity: .5; }
+        .kpi.up::before { background: var(--green); opacity: 1; } .kpi.down::before { background: var(--red); opacity: 1; }
+        .kpi h3 { font-size: .74rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+        .kpi .num { font-size: 2.3rem; font-weight: 800; margin: .6vh 0 .4vh; line-height: 1.05; }
+        .kpi .delta { font-size: .86rem; font-weight: 700; }
+        .delta.up { color: var(--green); } .delta.down { color: var(--red); } .delta.flat { color: var(--muted); font-weight: 500; }
+        .kpi .note { font-size: .74rem; color: var(--muted); margin-top: .5vh; }
 
-        /* Modern TV-Friendly Home Button */
-        .home-btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(255, 255, 255, 0.07);
-            color: var(--text);
-            text-decoration: none;
-            padding: 10px 20px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 1.1rem;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: all 0.2s ease;
-        }
+        /* Insights */
+        .insights { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.6vh 1.6vw; margin-bottom: 2vh; }
+        .insights h2, .panel h2 { font-size: 1.1rem; font-weight: 700; border-left: 4px solid var(--pink); padding-left: 10px; margin-bottom: 1.4vh; }
+        .ins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4vw; }
+        .ins-item { background: var(--card2); border-radius: 10px; padding: 1.4vh 1vw; border: 1px solid var(--line); }
+        .ins-tag { font-size: .7rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; margin-bottom: .6vh; display: block; }
+        .ins-tag.down { color: var(--red); } .ins-tag.up { color: var(--green); } .ins-tag.watch { color: var(--amber); }
+        .ins-item p { font-size: .92rem; line-height: 1.45; color: #d6d9e0; } .ins-item b { color: #fff; }
 
-        .home-btn:hover {
-            background: rgba(255, 255, 255, 0.15);
-            border-color: var(--pink);
-            transform: scale(1.02);
-        }
+        /* Panels */
+        .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.4vw; }
+        .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 2vh 1.6vw; }
+        .row { margin-bottom: 1.6vh; } .row:last-child { margin-bottom: 0; }
+        .row-head { display: flex; justify-content: space-between; align-items: baseline; font-size: .98rem; margin-bottom: .7vh; }
+        .row-head .v { font-weight: 800; } .row-head .s { color: var(--muted); font-size: .8rem; margin-left: 6px; font-weight: 500; }
+        .bar { height: 10px; background: rgba(255,255,255,.06); border-radius: 6px; overflow: hidden; }
+        .bar > i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--pink), var(--purple)); }
+        .panel-foot { margin-top: 1.4vh; padding-top: 1.2vh; border-top: 1px solid var(--line); font-size: .8rem; color: var(--muted); display: flex; justify-content: space-between; }
+        .panel-foot b { color: var(--text); }
 
-        .home-btn svg {
-            margin-right: 8px;
-            width: 20px;
-            height: 20px;
-            fill: currentColor;
-        }
+        /* Funnel */
+        .funnel-step { display: grid; grid-template-columns: 1fr auto; align-items: center; background: var(--card2); border: 1px solid var(--line);
+                       border-radius: 10px; padding: 1.3vh 1vw; position: relative; }
+        .funnel-step .lbl { font-size: .92rem; } .funnel-step .lbl small { display: block; color: var(--muted); font-size: .74rem; margin-top: 2px; }
+        .funnel-step .val { font-size: 1.5rem; font-weight: 800; }
+        .funnel-conv { text-align: center; font-size: .76rem; color: var(--pink-soft); font-weight: 700; padding: .55vh 0; letter-spacing: .03em; }
+        .split { display: flex; height: 14px; border-radius: 7px; overflow: hidden; margin: .8vh 0 .6vh; }
+        .split .f { background: var(--purple); } .split .nf { background: var(--pink); }
+        .legend { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); }
+        .legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
 
-        header h1 {
-            font-size: 2.2rem;
-            background: linear-gradient(to right, var(--pink), var(--purple));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+        footer { margin-top: 1.6vh; font-size: .74rem; color: var(--muted); }
 
-        .streak-badge {
-            background: linear-gradient(135deg, #ef4444, #f97316);
-            color: white;
-            padding: 6px 18px;
-            border-radius: 30px;
-            font-weight: bold;
-            font-size: 1.1rem;
-        }
-
-        /* 4-Column Hero Stats */
-        .hero-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 1.5vw;
-            height: 18vh;
-            margin-bottom: 2vh;
-        }
-
-        .stat-card {
-            background: var(--card);
-            border-radius: 12px;
-            padding: 1.5vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            border: 1px solid rgba(255, 255, 255, 0.03);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-        }
-
-        .stat-card h3 {
-            font-size: 1rem;
-            text-transform: uppercase;
-            color: var(--muted);
-            letter-spacing: 1px;
-            margin-bottom: 0.5vh;
-        }
-
-        .stat-card .number {
-            font-size: 3rem;
-            font-weight: 800;
-            color: #fff;
-            line-height: 1.1;
-        }
-
-        .stat-card .subtext {
-            font-size: 0.95rem;
-            color: var(--pink);
-            margin-top: 0.5vh;
-        }
-
-        .stat-card .green-tag { color: var(--green); }
-
-        /* Main Workspace Split */
-        .main-layout {
-            display: grid;
-            grid-template-columns: 1.2fr 1.8fr 1fr;
-            gap: 1.5vw;
-            height: 66vh;
-        }
-
-        .panel {
-            background: var(--card);
-            border-radius: 12px;
-            padding: 2.5vh;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            border: 1px solid rgba(255, 255, 255, 0.03);
-        }
-
-        .panel h2 {
-            font-size: 1.3rem;
-            border-left: 4px solid var(--pink);
-            padding-left: 10px;
-            margin-bottom: 2vh;
-            height: 3vh;
-        }
-
-        /* Progress Elements */
-        .progress-box { display: flex; flex-direction: column; gap: 2.5vh; justify-content: center; height: 100%; }
-        .progress-group { margin-bottom: 0.5vh; }
-        .progress-label { display: flex; justify-content: space-between; font-size: 1.1rem; margin-bottom: 6px; }
-        .progress-bar { background: rgba(255, 255, 255, 0.08); border-radius: 6px; height: 14px; overflow: hidden; }
-        .progress-fill { background: linear-gradient(to right, var(--pink), var(--purple)); height: 100%; }
-
-        /* Row Lists */
-        .metric-list { list-style: none; display: flex; flex-direction: column; justify-content: space-around; height: 100%; }
-        .metric-list li { display: flex; justify-content: space-between; align-items: center; padding: 1.5vh 0; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 1.2rem; }
-        .metric-list li:last-child { border-bottom: none; }
-        .metric-list li span:first-child { color: var(--muted); }
-        .metric-list li span:last-child { font-weight: bold; font-size: 1.4rem; }
-
-        /* Asset Grid */
-        .asset-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            grid-template-rows: repeat(2, 1fr);
-            gap: 1.5vh;
-            height: 100%;
-        }
-
-        .asset-item {
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            padding: 1.5vh;
-            border: 1px solid rgba(255, 255, 255, 0.03);
-        }
-
-        .asset-icon {
-            font-size: 2.5rem;
-            margin-right: 15px;
-            background: rgba(255, 255, 255, 0.05);
-            width: 60px;
-            height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 8px;
-        }
-
-        .asset-info h4 { font-size: 1.1rem; color: var(--muted); font-weight: 500; margin-bottom: 2px;}
-        .asset-info p { font-size: 1.5rem; font-weight: bold; color: var(--pink); }
+        @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, 1fr); } .grid3, .ins { grid-template-columns: 1fr; } }
+        @media (max-width: 560px) { .kpis { grid-template-columns: repeat(2, 1fr); } h1 { font-size: 1.5rem; } .kpi .num { font-size: 1.8rem; } }
     </style>
 </head>
 <body>
 
-    <!-- Header Block -->
     <header>
         <div class="header-left">
-            <!-- Home Link with SVG icon -->
             <a href="home.html" class="home-btn">
-                <svg viewBox="0 0 24 24">
-                    <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
-                </svg>
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
                 Home
             </a>
-            <h1>Channel Performance Command Center</h1>
+            <div>
+                <h1>Instagram Report Card</h1>
+                <div class="period">Oli Ohh · Professional dashboard · last 30 days, compared with the previous 30 days</div>
+            </div>
         </div>
-        <div class="streak-badge">🔥 8-WEEK CONSISTENCY STREAK</div>
+        <div class="header-right">
+            <span class="chip period-chip">31 Oct – 30 Nov 2026</span>
+            <span class="chip verdict">Post-viral reset · core audience up</span>
+        </div>
     </header>
 
-    <!-- Top Grid -->
-    <section class="hero-grid">
-        <div class="stat-card">
-            <h3>Total Content Views</h3>
-            <p class="number">297,648</p>
-            <p class="subtext">96.9% Discovery Rate</p>
+    <!-- KPI report card -->
+    <section class="kpis">
+        <div class="kpi down">
+            <h3>Views</h3>
+            <div class="num">39,308</div>
+            <div class="delta down">&#9660; 89.7% vs prev. 30 days</div>
+            <div class="note">Peak day ≈ 4K, typical day ≈ 1K</div>
         </div>
-        <div class="stat-card">
-            <h3>Accounts Reached</h3>
-            <p class="number">232,345</p>
-            <p class="subtext">Unique 30-Day Footprint</p>
+        <div class="kpi down">
+            <h3>Viewers (reach)</h3>
+            <div class="num">5,843</div>
+            <div class="delta down">&#9660; 97.7% vs prev. 30 days</div>
+            <div class="note">≈ 6.7 views per viewer</div>
         </div>
-        <div class="stat-card">
-            <h3>Net Followers Gained</h3>
-            <p class="number">+1,181</p>
-            <p class="subtext green-tag">Audience Scaling Up</p>
+        <div class="kpi up">
+            <h3>Follower views</h3>
+            <div class="num">8,323</div>
+            <div class="delta up">&#9650; 57.7% vs prev. 30 days</div>
+            <div class="note">21% of all views</div>
         </div>
-        <div class="stat-card">
-            <h3>Weekly View Momentum</h3>
-            <p class="number">8.3K</p>
-            <p class="subtext green-tag">+46% Growth This Week</p>
+        <div class="kpi down">
+            <h3>Non-follower views</h3>
+            <div class="num">30,975</div>
+            <div class="delta down">&#9660; 91.7% vs prev. 30 days</div>
+            <div class="note">79% of all views (discovery)</div>
+        </div>
+        <div class="kpi down">
+            <h3>Followers</h3>
+            <div class="num">3,307</div>
+            <div class="delta down">&#9660; 1.5% vs 30 Oct</div>
+            <div class="note">Base holding, slight churn</div>
+        </div>
+        <div class="kpi down">
+            <h3>Net followers</h3>
+            <div class="num">−59</div>
+            <div class="delta flat">Unfollows exceeded follows</div>
+            <div class="note">≈ 2 net unfollows a day</div>
         </div>
     </section>
 
-    <!-- Mid Grid Space Split -->
-    <main class="main-layout">
-        
-        <!-- Column 1: Platform Reach Volume -->
+    <!-- Key insights -->
+    <section class="insights">
+        <h2>Key Insights</h2>
+        <div class="ins">
+            <div class="ins-item">
+                <span class="ins-tag down">&#9660; Reach · viral hangover</span>
+                <p><b>Views fell 89.7% and non-follower views 91.7%</b> because the previous 30 days had a viral spike. Reach collapsed far more than views (−97.7%), so this month's views came from a much smaller, repeat audience.</p>
+            </div>
+            <div class="ins-item">
+                <span class="ins-tag up">&#9650; Core audience · growing</span>
+                <p><b>Follower views rose 57.7% to 8,323</b> — existing followers are watching more. Reels carry the account: <b>74% of views and 83% of interactions</b>, at a 4.1% interaction rate vs 1.9% on posts.</p>
+            </div>
+            <div class="ins-item">
+                <span class="ins-tag watch">&#9679; Conversion · fix the follow</span>
+                <p><b>1,207 profile visits but −59 net followers.</b> About 1 in 5 viewers opened the profile and 9.8% of visits tapped the bio link (118). Visitors are curious but not following, so the profile and pinned posts need a clearer reason to follow.</p>
+            </div>
+        </div>
+    </section>
+
+    <main class="grid3">
+        <!-- Views by content type -->
         <div class="panel">
-            <h2>Reach Volume</h2>
-            <div class="progress-box">
-                <div class="progress-group">
-                    <div class="progress-label"><span>Reels</span><span>14K views</span></div>
-                    <div class="progress-bar"><div class="progress-fill" style="width: 100%;"></div></div>
-                </div>
-                <div class="progress-group">
-                    <div class="progress-label"><span>Posts</span><span>12K views</span></div>
-                    <div class="progress-bar"><div class="progress-fill" style="width: 85%;"></div></div>
-                </div>
-                <div class="progress-group">
-                    <div class="progress-label"><span>Stories</span><span>3.1K views</span></div>
-                    <div class="progress-bar"><div class="progress-fill" style="width: 22%;"></div></div>
-                </div>
+            <h2>Views by Content Type</h2>
+            <div class="row">
+                <div class="row-head"><span>Reels</span><span class="v">29K<span class="s">74%</span></span></div>
+                <div class="bar"><i style="width:100%"></i></div>
+            </div>
+            <div class="row">
+                <div class="row-head"><span>Posts</span><span class="v">6.4K<span class="s">16%</span></span></div>
+                <div class="bar"><i style="width:22%"></i></div>
+            </div>
+            <div class="row">
+                <div class="row-head"><span>Stories</span><span class="v">3.7K<span class="s">9%</span></span></div>
+                <div class="bar"><i style="width:13%"></i></div>
+            </div>
+            <div class="row">
+                <div class="row-head"><span>Live videos</span><span class="v">0<span class="s">0%</span></span></div>
+                <div class="bar"><i style="width:0"></i></div>
+            </div>
+            <div class="panel-foot"><span>Audience mix of views</span><b>39,308 total</b></div>
+            <div class="split" title="Follower 8,323 · Non-follower 30,975">
+                <div class="f" style="width:21.2%"></div><div class="nf" style="width:78.8%"></div>
+            </div>
+            <div class="legend">
+                <span><i style="background:var(--purple)"></i>Followers 8,323 (21%)</span>
+                <span><i style="background:var(--pink)"></i>Non-followers 30,975 (79%)</span>
             </div>
         </div>
 
-        <!-- Column 2: Content High Performers -->
+        <!-- Interactions by content type -->
         <div class="panel">
-            <h2>Top Performing Assets</h2>
-            <div class="asset-grid">
-                <div class="asset-item">
-                    <div class="asset-icon">🍝</div>
-                    <div class="asset-info"><h4>Penne Pasta</h4><p>186K Views</p></div>
-                </div>
-                <div class="asset-item">
-                    <div class="asset-icon">🍽️</div>
-                    <div class="asset-info"><h4>Oli Ohh Plating</h4><p>27K Views</p></div>
-                </div>
-                <div class="asset-item">
-                    <div class="asset-icon">📦</div>
-                    <div class="asset-info"><h4>Zoli Oli Unbox</h4><p>4.4K Views</p></div>
-                </div>
-                <div class="asset-item">
-                    <div class="asset-icon">💻</div>
-                    <div class="asset-info"><h4>Behind-The-Scenes</h4><p>4.3K Views</p></div>
-                </div>
+            <h2>Interactions by Content Type</h2>
+            <div class="row">
+                <div class="row-head"><span>Reels</span><span class="v">1.2K<span class="s">4.1% of views</span></span></div>
+                <div class="bar"><i style="width:100%"></i></div>
             </div>
+            <div class="row">
+                <div class="row-head"><span>Stories</span><span class="v">131<span class="s">3.5% of views</span></span></div>
+                <div class="bar"><i style="width:11%"></i></div>
+            </div>
+            <div class="row">
+                <div class="row-head"><span>Posts</span><span class="v">121<span class="s">1.9% of views</span></span></div>
+                <div class="bar"><i style="width:10%"></i></div>
+            </div>
+            <div class="row">
+                <div class="row-head"><span>Live videos</span><span class="v">0<span class="s">–</span></span></div>
+                <div class="bar"><i style="width:0"></i></div>
+            </div>
+            <div class="panel-foot"><span>Total interactions (likes, comments, reposts, shares)</span><b>≈ 1,450 · 3.7%</b></div>
         </div>
 
-        <!-- Column 3: Traffic & Conversion Elements -->
+        <!-- Profile activity funnel -->
         <div class="panel">
-            <h2>Conversions</h2>
-            <ul class="metric-list">
-                <li><span>Profile Visits</span><span>5,582</span></li>
-                <li><span>Bio Link Taps</span><span>166</span></li>
-                <li><span>Content Actions</span><span>3,962</span></li>
-                <li><span>Discovery Boost</span><span style="color: var(--green);">+51%</span></li>
-            </ul>
+            <h2>Profile Activity · Funnel</h2>
+            <div class="funnel-step"><div class="lbl">Viewers<small>Unique accounts that saw content</small></div><div class="val">5,843</div></div>
+            <div class="funnel-conv">&#8595; 20.7% visited the profile</div>
+            <div class="funnel-step"><div class="lbl">Profile visits<small>Opened the Oli Ohh profile</small></div><div class="val">1,207</div></div>
+            <div class="funnel-conv">&#8595; 9.8% tapped the bio link</div>
+            <div class="funnel-step"><div class="lbl">Bio link taps<small>Went to the link in bio</small></div><div class="val">118</div></div>
+            <div class="funnel-conv" style="color:var(--muted)">Business address taps: 0</div>
+            <div class="funnel-step"><div class="lbl">Net followers<small>Follows minus unfollows</small></div><div class="val" style="color:var(--red)">−59</div></div>
         </div>
-
     </main>
+
+    <footer>Source: Instagram Professional dashboard (Home and Performance tabs), 30-day view, captured 1 Dec 2026. Percentages and rates calculated from these figures; interaction total is the sum of rounded per-type values.</footer>
 
 </body>
 </html>
