@@ -240,6 +240,29 @@
         .kpi-pct { font-size: 0.8rem; font-weight: 900; text-align: right; }
         .kpi-pct.na { color: #444444; }
 
+
+        /* --- MTD / YTD SPLIT FILTER (Overall / Channel / State) --- */
+        .metrics-heading { cursor: pointer; user-select: none; }
+        .metrics-heading::after { content: ' ▾'; font-size: 0.7rem; opacity: 0.7; }
+        .kpi-filter { display: inline-flex; gap: 4px; padding: 3px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-crisp); border-radius: 8px; align-self: flex-start; }
+        .kpi-filter button { background: transparent; border: 0; color: #888888; font-size: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 10px; border-radius: 5px; cursor: pointer; }
+        .kpi-filter button:hover { color: #ffffff; }
+        .kpi-filter button.on { background: rgba(0, 255, 213, 0.12); color: var(--neon-cyan); }
+        .mini-chart-card { cursor: pointer; }
+        .kpi-split { display: none; grid-template-columns: 1fr 70px 70px; column-gap: 10px; row-gap: 5px; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.08); }
+        .split-channel .kpi-split[data-split="channel"], .split-state .kpi-split[data-split="state"] { display: grid; }
+        .split-h { font-size: 0.52rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; color: #555555; text-align: right; }
+        .split-name { font-size: 0.64rem; font-weight: 700; color: #aaaaaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .split-num { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 0.64rem; }
+        .split-num b { font-weight: 700; color: #ffffff; }
+        .split-bar { display: block; width: 100%; height: 3px; background: rgba(255,255,255,0.05); border-radius: 2px; overflow: hidden; }
+        .split-bar i { display: block; height: 100%; width: 0; border-radius: 2px; background: currentColor; opacity: 0.85; }
+        .split-note { grid-column: 1 / -1; font-size: 0.52rem; color: #555555; }
+        .split-hidden { display: none !important; }
+        #kpiCharts .mini-chart-card:nth-child(1) .split-bar { color: var(--neon-cyan); }
+        #kpiCharts .mini-chart-card:nth-child(2) .split-bar { color: var(--neon-orange); }
+        #kpiCharts .mini-chart-card:nth-child(3) .split-bar { color: var(--neon-purple); }
+
         /* --- NOTIFICATIONS --- */
         .notification-section { display: flex; flex-direction: column; gap: 12px; }
         .notification-heading { font-size: 0.8rem; text-transform: uppercase; color: var(--neon-orange); font-weight: 800; }
@@ -433,58 +456,118 @@
         <aside class="right-panel">
             <div class="chart-section" style="display:flex;flex-direction:column;gap:12px;">
                 <div class="metrics-head-row">
-                    <span class="metrics-heading">MTD / YTD Execution Status</span>
+                    <span class="metrics-heading" onclick="cycleSplit()" title="Click to break down channel-wise or state-wise">MTD / YTD Execution Status</span>
                     <span class="metrics-caption">MTD Nov'26 · YTD AMJJASON'26 · Achieved / Target</span>
                 </div>
-                <div class="charts-container">
-                    <!-- VALUE CARD (source: DCR MTD Summary — Value Lakhs; bar scaled to ₹45 L) — updated 24 Nov'26 -->
-                    <div class="mini-chart-card">
+                <div class="kpi-filter" role="tablist" aria-label="Break down by">
+                    <button type="button" class="on" data-split-btn="overall" onclick="setSplit('overall')">Overall</button>
+                    <button type="button" data-split-btn="channel" onclick="setSplit('channel')">Channel wise</button>
+                    <button type="button" data-split-btn="state" onclick="setSplit('state')">State wise</button>
+                </div>
+                <div class="charts-container" id="kpiCharts">
+                    <!-- VALUE CARD (source: DCR MTD Summary — Value Lakhs; bar scaled to ₹45 L) — updated 30 Nov'26 -->
+                    <div class="mini-chart-card" onclick="cardSplit(event)">
                         <div class="chart-top-bar">
                             <span class="chart-title-lbl">Value</span>
                             <span class="chart-unit-lbl">₹ Lakhs</span>
                         </div>
                         <div class="kpi-grid no-pct">
                             <span class="kpi-period">MTD</span>
-                            <div class="kpi-track"><div class="kpi-fill" style="width:28.4%; background:var(--neon-cyan);" data-live-bar="k.value.mtd"></div></div>
-                            <span class="kpi-nums"><b data-live="k.value.mtd" data-live-row="Value" data-live-col="MTD">12.77</b></span>
+                            <div class="kpi-track"><div class="kpi-fill" style="width:41.7%; background:var(--neon-cyan);" data-live-bar="k.value.mtd"></div></div>
+                            <span class="kpi-nums"><b data-live="k.value.mtd" data-live-row="Value" data-live-col="MTD">18.78</b></span>
 
                             <span class="kpi-period">YTD</span>
-                            <div class="kpi-track"><div class="kpi-fill" style="width:92.0%; background:var(--neon-cyan);" data-live-bar="k.value.ytd"></div></div>
-                            <span class="kpi-nums"><b data-live="k.value.ytd" data-live-row="Value" data-live-col="YTD">41.40</b></span>
+                            <div class="kpi-track"><div class="kpi-fill" style="width:100%; background:var(--neon-cyan);" data-live-bar="k.value.ytd"></div></div>
+                            <span class="kpi-nums"><b data-live="k.value.ytd" data-live-row="Value" data-live-col="YTD">47.42</b></span>
+                        </div>
+                        <div class="kpi-split" data-split="channel">
+                            <span class="split-h"></span><span class="split-h">MTD</span><span class="split-h">YTD</span>
+                            <span class="split-name">Quick Commerce</span><span class="split-num"><b data-live="b.ch.qcom.value.mtd" data-live-row="Value · Quick Commerce" data-live-col="MTD">14.79</b><i class="split-bar" data-split-of="k.value.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.qcom.value.ytd" data-live-row="Value · Quick Commerce" data-live-col="YTD">30.47</b><i class="split-bar" data-split-of="k.value.ytd"><i></i></i></span>
+                            <span class="split-name">MT Standalone</span><span class="split-num"><b data-live="b.ch.mts.value.mtd" data-live-row="Value · MT Standalone" data-live-col="MTD">1.50</b><i class="split-bar" data-split-of="k.value.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.mts.value.ytd" data-live-row="Value · MT Standalone" data-live-col="YTD">10.61</b><i class="split-bar" data-split-of="k.value.ytd"><i></i></i></span>
+                            <span class="split-name">General Trade</span><span class="split-num"><b data-live="b.ch.gt.value.mtd" data-live-row="Value · General Trade" data-live-col="MTD">2.40</b><i class="split-bar" data-split-of="k.value.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.gt.value.ytd" data-live-row="Value · General Trade" data-live-col="YTD">4.43</b><i class="split-bar" data-split-of="k.value.ytd"><i></i></i></span>
+                            <span class="split-name">MT Regional</span><span class="split-num"><b data-live="b.ch.mtr.value.mtd" data-live-row="Value · MT Regional" data-live-col="MTD">0.02</b><i class="split-bar" data-split-of="k.value.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.mtr.value.ytd" data-live-row="Value · MT Regional" data-live-col="YTD">1.34</b><i class="split-bar" data-split-of="k.value.ytd"><i></i></i></span>
+                            <span class="split-name">E-Commerce</span><span class="split-num"><b data-live="b.ch.ecom.value.mtd" data-live-row="Value · E-Commerce" data-live-col="MTD">0.08</b><i class="split-bar" data-split-of="k.value.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.ecom.value.ytd" data-live-row="Value · E-Commerce" data-live-col="YTD">0.57</b><i class="split-bar" data-split-of="k.value.ytd"><i></i></i></span>
+                            <span class="split-name split-rest" data-split-rest-row>Others</span><span class="split-num"><b data-live="x.ch.others.value.mtd" data-split-rest="ch.value.mtd">0</b><i class="split-bar" data-split-of="k.value.mtd"><i></i></i></span><span class="split-num"><b data-live="x.ch.others.value.ytd" data-split-rest="ch.value.ytd">0</b><i class="split-bar" data-split-of="k.value.ytd"><i></i></i></span>
+                        </div>
+                        <div class="kpi-split" data-split="state">
+                            <span class="split-h"></span><span class="split-h">MTD</span><span class="split-h">YTD</span>
+                            <span class="split-name">Delhi NCR</span><span class="split-num"><b data-live="b.st.ncr.value.mtd" data-live-row="Value · Delhi NCR" data-live-col="MTD">17.82</b><i class="split-bar" data-split-of="k.value.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.ncr.value.ytd" data-live-row="Value · Delhi NCR" data-live-col="YTD">41.13</b><i class="split-bar" data-split-of="k.value.ytd"><i></i></i></span>
+                            <span class="split-name">W-UP</span><span class="split-num"><b data-live="b.st.wup.value.mtd" data-live-row="Value · W-UP" data-live-col="MTD">0.88</b><i class="split-bar" data-split-of="k.value.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.wup.value.ytd" data-live-row="Value · W-UP" data-live-col="YTD">5.40</b><i class="split-bar" data-split-of="k.value.ytd"><i></i></i></span>
+                            <span class="split-name">Chandigarh</span><span class="split-num"><b data-live="b.st.chd.value.mtd" data-live-row="Value · Chandigarh" data-live-col="MTD">0.02</b><i class="split-bar" data-split-of="k.value.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.chd.value.ytd" data-live-row="Value · Chandigarh" data-live-col="YTD">0.52</b><i class="split-bar" data-split-of="k.value.ytd"><i></i></i></span>
+                            <span class="split-name">Gujarat</span><span class="split-num"><b data-live="b.st.guj.value.mtd" data-live-row="Value · Gujarat" data-live-col="MTD">0.07</b><i class="split-bar" data-split-of="k.value.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.guj.value.ytd" data-live-row="Value · Gujarat" data-live-col="YTD">0.35</b><i class="split-bar" data-split-of="k.value.ytd"><i></i></i></span>
+                            <span class="split-name">Bangalore</span><span class="split-num"><b data-live="b.st.ban.value.mtd" data-live-row="Value · Bangalore" data-live-col="MTD">0.00</b><i class="split-bar" data-split-of="k.value.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.ban.value.ytd" data-live-row="Value · Bangalore" data-live-col="YTD">0.03</b><i class="split-bar" data-split-of="k.value.ytd"><i></i></i></span>
+                            <span class="split-name split-rest" data-split-rest-row>Others</span><span class="split-num"><b data-live="x.st.others.value.mtd" data-split-rest="st.value.mtd">0</b><i class="split-bar" data-split-of="k.value.mtd"><i></i></i></span><span class="split-num"><b data-live="x.st.others.value.ytd" data-split-rest="st.value.ytd">0</b><i class="split-bar" data-split-of="k.value.ytd"><i></i></i></span>
+                            <span class="split-note">Q-Com, E-Com &amp; Branch Seller are booked under Delhi NCR in the DCR.</span>
                         </div>
                     </div>
 
-                    <!-- COVERAGE CARD (source: DCR MTD Summary — Billed Stores; bar scaled to 1,200) — updated 24 Nov'26 -->
-                    <div class="mini-chart-card">
+                    <!-- COVERAGE CARD (source: DCR MTD Summary — Billed Stores; bar scaled to 1,200) — updated 30 Nov'26 -->
+                    <div class="mini-chart-card" onclick="cardSplit(event)">
                         <div class="chart-top-bar">
                             <span class="chart-title-lbl">Coverage</span>
                             <span class="chart-unit-lbl">Billed Stores</span>
                         </div>
                         <div class="kpi-grid no-pct">
                             <span class="kpi-period">MTD</span>
-                            <div class="kpi-track"><div class="kpi-fill" style="width:10.7%; background:var(--neon-orange);" data-live-bar="k.coverage.mtd"></div></div>
-                            <span class="kpi-nums"><b data-live="k.coverage.mtd" data-live-row="Coverage" data-live-col="MTD">128</b></span>
+                            <div class="kpi-track"><div class="kpi-fill" style="width:20.4%; background:var(--neon-orange);" data-live-bar="k.coverage.mtd"></div></div>
+                            <span class="kpi-nums"><b data-live="k.coverage.mtd" data-live-row="Coverage" data-live-col="MTD">245</b></span>
 
                             <span class="kpi-period">YTD</span>
-                            <div class="kpi-track"><div class="kpi-fill" style="width:89.2%; background:var(--neon-orange);" data-live-bar="k.coverage.ytd"></div></div>
-                            <span class="kpi-nums"><b data-live="k.coverage.ytd" data-live-row="Coverage" data-live-col="YTD">1,071</b></span>
+                            <div class="kpi-track"><div class="kpi-fill" style="width:96.9%; background:var(--neon-orange);" data-live-bar="k.coverage.ytd"></div></div>
+                            <span class="kpi-nums"><b data-live="k.coverage.ytd" data-live-row="Coverage" data-live-col="YTD">1,163</b></span>
+                        </div>
+                        <div class="kpi-split" data-split="channel">
+                            <span class="split-h"></span><span class="split-h">MTD</span><span class="split-h">YTD</span>
+                            <span class="split-name">Quick Commerce</span><span class="split-num"><b data-live="b.ch.qcom.coverage.mtd" data-live-row="Coverage · Quick Commerce" data-live-col="MTD">23</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.qcom.coverage.ytd" data-live-row="Coverage · Quick Commerce" data-live-col="YTD">38</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
+                            <span class="split-name">MT Standalone</span><span class="split-num"><b data-live="b.ch.mts.coverage.mtd" data-live-row="Coverage · MT Standalone" data-live-col="MTD">213</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.mts.coverage.ytd" data-live-row="Coverage · MT Standalone" data-live-col="YTD">1,078</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
+                            <span class="split-name">General Trade</span><span class="split-num"><b data-live="b.ch.gt.coverage.mtd" data-live-row="Coverage · General Trade" data-live-col="MTD">5</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.gt.coverage.ytd" data-live-row="Coverage · General Trade" data-live-col="YTD">10</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
+                            <span class="split-name">MT Regional</span><span class="split-num"><b data-live="b.ch.mtr.coverage.mtd" data-live-row="Coverage · MT Regional" data-live-col="MTD">1</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.mtr.coverage.ytd" data-live-row="Coverage · MT Regional" data-live-col="YTD">31</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
+                            <span class="split-name">E-Commerce</span><span class="split-num"><b data-live="b.ch.ecom.coverage.mtd" data-live-row="Coverage · E-Commerce" data-live-col="MTD">3</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.ecom.coverage.ytd" data-live-row="Coverage · E-Commerce" data-live-col="YTD">6</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
+                            <span class="split-name split-rest" data-split-rest-row>Others</span><span class="split-num"><b data-live="x.ch.others.coverage.mtd" data-split-rest="ch.coverage.mtd">0</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="x.ch.others.coverage.ytd" data-split-rest="ch.coverage.ytd">0</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
+                        </div>
+                        <div class="kpi-split" data-split="state">
+                            <span class="split-h"></span><span class="split-h">MTD</span><span class="split-h">YTD</span>
+                            <span class="split-name">Delhi NCR</span><span class="split-num"><b data-live="b.st.ncr.coverage.mtd" data-live-row="Coverage · Delhi NCR" data-live-col="MTD">100</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.ncr.coverage.ytd" data-live-row="Coverage · Delhi NCR" data-live-col="YTD">373</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
+                            <span class="split-name">W-UP</span><span class="split-num"><b data-live="b.st.wup.coverage.mtd" data-live-row="Coverage · W-UP" data-live-col="MTD">139</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.wup.coverage.ytd" data-live-row="Coverage · W-UP" data-live-col="YTD">713</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
+                            <span class="split-name">Chandigarh</span><span class="split-num"><b data-live="b.st.chd.coverage.mtd" data-live-row="Coverage · Chandigarh" data-live-col="MTD">1</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.chd.coverage.ytd" data-live-row="Coverage · Chandigarh" data-live-col="YTD">41</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
+                            <span class="split-name">Gujarat</span><span class="split-num"><b data-live="b.st.guj.coverage.mtd" data-live-row="Coverage · Gujarat" data-live-col="MTD">5</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.guj.coverage.ytd" data-live-row="Coverage · Gujarat" data-live-col="YTD">30</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
+                            <span class="split-name">Bangalore</span><span class="split-num"><b data-live="b.st.ban.coverage.mtd" data-live-row="Coverage · Bangalore" data-live-col="MTD">0</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.ban.coverage.ytd" data-live-row="Coverage · Bangalore" data-live-col="YTD">6</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
+                            <span class="split-name split-rest" data-split-rest-row>Others</span><span class="split-num"><b data-live="x.st.others.coverage.mtd" data-split-rest="st.coverage.mtd">0</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="x.st.others.coverage.ytd" data-split-rest="st.coverage.ytd">0</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
                         </div>
                     </div>
 
-                    <!-- VOLUME CARD (source: DCR MTD Summary — Total Cases × 36 = Pcs; bar scaled to 72,000 pcs / 2,000 cases) — updated 24 Nov'26 -->
-                    <div class="mini-chart-card">
+                    <!-- VOLUME CARD (source: DCR MTD Summary — Total Cases × 36 = Pcs; bar scaled to 72,000 pcs / 2,000 cases) — updated 30 Nov'26 -->
+                    <div class="mini-chart-card" onclick="cardSplit(event)">
                         <div class="chart-top-bar">
                             <span class="chart-title-lbl">Volume</span>
                             <span class="chart-unit-lbl">Pcs (Cases × 36)</span>
                         </div>
                         <div class="kpi-grid no-pct">
                             <span class="kpi-period">MTD</span>
-                            <div class="kpi-track"><div class="kpi-fill" style="width:33.2%; background:var(--neon-purple);" data-live-bar="k.volume.mtd"></div></div>
-                            <span class="kpi-nums"><b data-live="k.volume.mtd" data-live-row="Volume" data-live-col="MTD">23,904</b></span>
+                            <div class="kpi-track"><div class="kpi-fill" style="width:45.2%; background:var(--neon-purple);" data-live-bar="k.volume.mtd"></div></div>
+                            <span class="kpi-nums"><b data-live="k.volume.mtd" data-live-row="Volume" data-live-col="MTD">32,549</b></span>
 
                             <span class="kpi-period">YTD</span>
-                            <div class="kpi-track"><div class="kpi-fill" style="width:94.0%; background:var(--neon-purple);" data-live-bar="k.volume.ytd"></div></div>
-                            <span class="kpi-nums"><b data-live="k.volume.ytd" data-live-row="Volume" data-live-col="YTD">67,716</b></span>
+                            <div class="kpi-track"><div class="kpi-fill" style="width:100%; background:var(--neon-purple);" data-live-bar="k.volume.ytd"></div></div>
+                            <span class="kpi-nums"><b data-live="k.volume.ytd" data-live-row="Volume" data-live-col="YTD">76,362</b></span>
+                        </div>
+                        <div class="kpi-split" data-split="channel">
+                            <span class="split-h"></span><span class="split-h">MTD</span><span class="split-h">YTD</span>
+                            <span class="split-name">Quick Commerce</span><span class="split-num"><b data-live="b.ch.qcom.volume.mtd" data-live-row="Volume · Quick Commerce" data-live-col="MTD">22,608</b><i class="split-bar" data-split-of="k.volume.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.qcom.volume.ytd" data-live-row="Volume · Quick Commerce" data-live-col="YTD">46,646</b><i class="split-bar" data-split-of="k.volume.ytd"><i></i></i></span>
+                            <span class="split-name">MT Standalone</span><span class="split-num"><b data-live="b.ch.mts.volume.mtd" data-live-row="Volume · MT Standalone" data-live-col="MTD">1,969</b><i class="split-bar" data-split-of="k.volume.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.mts.volume.ytd" data-live-row="Volume · MT Standalone" data-live-col="YTD">15,592</b><i class="split-bar" data-split-of="k.volume.ytd"><i></i></i></span>
+                            <span class="split-name">General Trade</span><span class="split-num"><b data-live="b.ch.gt.volume.mtd" data-live-row="Volume · General Trade" data-live-col="MTD">7,850</b><i class="split-bar" data-split-of="k.volume.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.gt.volume.ytd" data-live-row="Volume · General Trade" data-live-col="YTD">11,347</b><i class="split-bar" data-split-of="k.volume.ytd"><i></i></i></span>
+                            <span class="split-name">MT Regional</span><span class="split-num"><b data-live="b.ch.mtr.volume.mtd" data-live-row="Volume · MT Regional" data-live-col="MTD">24</b><i class="split-bar" data-split-of="k.volume.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.mtr.volume.ytd" data-live-row="Volume · MT Regional" data-live-col="YTD">2,028</b><i class="split-bar" data-split-of="k.volume.ytd"><i></i></i></span>
+                            <span class="split-name">E-Commerce</span><span class="split-num"><b data-live="b.ch.ecom.volume.mtd" data-live-row="Volume · E-Commerce" data-live-col="MTD">98</b><i class="split-bar" data-split-of="k.volume.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.ecom.volume.ytd" data-live-row="Volume · E-Commerce" data-live-col="YTD">749</b><i class="split-bar" data-split-of="k.volume.ytd"><i></i></i></span>
+                            <span class="split-name split-rest" data-split-rest-row>Others</span><span class="split-num"><b data-live="x.ch.others.volume.mtd" data-split-rest="ch.volume.mtd">0</b><i class="split-bar" data-split-of="k.volume.mtd"><i></i></i></span><span class="split-num"><b data-live="x.ch.others.volume.ytd" data-split-rest="ch.volume.ytd">0</b><i class="split-bar" data-split-of="k.volume.ytd"><i></i></i></span>
+                        </div>
+                        <div class="kpi-split" data-split="state">
+                            <span class="split-h"></span><span class="split-h">MTD</span><span class="split-h">YTD</span>
+                            <span class="split-name">Delhi NCR</span><span class="split-num"><b data-live="b.st.ncr.volume.mtd" data-live-row="Volume · Delhi NCR" data-live-col="MTD">31,280</b><i class="split-bar" data-split-of="k.volume.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.ncr.volume.ytd" data-live-row="Volume · Delhi NCR" data-live-col="YTD">67,336</b><i class="split-bar" data-split-of="k.volume.ytd"><i></i></i></span>
+                            <span class="split-name">W-UP</span><span class="split-num"><b data-live="b.st.wup.volume.mtd" data-live-row="Volume · W-UP" data-live-col="MTD">1,161</b><i class="split-bar" data-split-of="k.volume.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.wup.volume.ytd" data-live-row="Volume · W-UP" data-live-col="YTD">7,723</b><i class="split-bar" data-split-of="k.volume.ytd"><i></i></i></span>
+                            <span class="split-name">Chandigarh</span><span class="split-num"><b data-live="b.st.chd.volume.mtd" data-live-row="Volume · Chandigarh" data-live-col="MTD">24</b><i class="split-bar" data-split-of="k.volume.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.chd.volume.ytd" data-live-row="Volume · Chandigarh" data-live-col="YTD">763</b><i class="split-bar" data-split-of="k.volume.ytd"><i></i></i></span>
+                            <span class="split-name">Gujarat</span><span class="split-num"><b data-live="b.st.guj.volume.mtd" data-live-row="Volume · Gujarat" data-live-col="MTD">84</b><i class="split-bar" data-split-of="k.volume.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.guj.volume.ytd" data-live-row="Volume · Gujarat" data-live-col="YTD">504</b><i class="split-bar" data-split-of="k.volume.ytd"><i></i></i></span>
+                            <span class="split-name">Bangalore</span><span class="split-num"><b data-live="b.st.ban.volume.mtd" data-live-row="Volume · Bangalore" data-live-col="MTD">0</b><i class="split-bar" data-split-of="k.volume.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.ban.volume.ytd" data-live-row="Volume · Bangalore" data-live-col="YTD">36</b><i class="split-bar" data-split-of="k.volume.ytd"><i></i></i></span>
+                            <span class="split-name split-rest" data-split-rest-row>Others</span><span class="split-num"><b data-live="x.st.others.volume.mtd" data-split-rest="st.volume.mtd">0</b><i class="split-bar" data-split-of="k.volume.mtd"><i></i></i></span><span class="split-num"><b data-live="x.st.others.volume.ytd" data-split-rest="st.volume.ytd">0</b><i class="split-bar" data-split-of="k.volume.ytd"><i></i></i></span>
                         </div>
                     </div>
                 </div>
@@ -548,6 +631,58 @@
             var notesPop = document.getElementById('notesPop');
             notesPop.style.display = (notesPop.style.display === 'flex') ? 'none' : 'flex';
         }
+
+        /* MTD / YTD split: Overall, Channel wise or State wise. Figures come from data-live fields; bars show each row's share of the card's total. */
+        var SPLITS = ['overall', 'channel', 'state'];
+        function setSplit(mode) {
+            var box = document.getElementById('kpiCharts');
+            box.classList.remove('split-channel', 'split-state');
+            if (mode !== 'overall') box.classList.add('split-' + mode);
+            document.querySelectorAll('[data-split-btn]').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-split-btn') === mode); });
+            try { localStorage.setItem('oli_home_split', mode); } catch (e) {}
+            paintSplit();
+        }
+        function currentSplit() {
+            var box = document.getElementById('kpiCharts');
+            return box.classList.contains('split-channel') ? 'channel' : box.classList.contains('split-state') ? 'state' : 'overall';
+        }
+        function cycleSplit() { setSplit(SPLITS[(SPLITS.indexOf(currentSplit()) + 1) % SPLITS.length]); }
+        function cardSplit(e) { if (currentSplit() === 'overall') setSplit('channel'); }
+        function splitNum(el) {
+            var m = String(el ? el.textContent : '').replace(/,/g, '').match(/-?\d+(\.\d+)?/);
+            return m ? parseFloat(m[0]) : 0;
+        }
+        function paintSplit() {
+            document.querySelectorAll('.kpi-split').forEach(function (block) {
+                var pre = block.getAttribute('data-split') === 'channel' ? 'ch' : 'st';
+                // "Others" = card total minus the listed rows; shown only when it is material
+                var restRow = false;
+                block.querySelectorAll('[data-split-rest]').forEach(function (b) {
+                    var parts = b.getAttribute('data-split-rest').split('.'), metric = parts[1], per = parts[2];
+                    var total = splitNum(document.querySelector('[data-live="k.' + metric + '.' + per + '"]')), sum = 0;
+                    block.querySelectorAll('[data-live^="b.' + pre + '."][data-live$=".' + metric + '.' + per + '"]').forEach(function (x) { sum += splitNum(x); });
+                    var rest = total - sum, dec = metric === 'value' ? 2 : 0;
+                    b.textContent = rest.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+                    if (Math.abs(rest) >= (total ? Math.abs(total) * 0.005 : 1) && Math.abs(rest) >= Math.pow(10, -dec)) restRow = true;
+                });
+                var name = block.querySelector('[data-split-rest-row]');
+                if (name) {
+                    var n = name.nextElementSibling, m = n && n.nextElementSibling;
+                    [name, n, m].forEach(function (el) { if (el) el.classList.toggle('split-hidden', !restRow); });
+                }
+                block.querySelectorAll('.split-bar[data-split-of]').forEach(function (bar) {
+                    var total = splitNum(document.querySelector('[data-live="' + bar.getAttribute('data-split-of') + '"]'));
+                    var v = splitNum(bar.parentNode.querySelector('b'));
+                    bar.firstElementChild.style.width = (total > 0 ? Math.max(0, Math.min(100, v / total * 100)) : 0).toFixed(1) + '%';
+                });
+            });
+        }
+        document.addEventListener('oli-live-update', paintSplit);
+        (function () {
+            var saved = 'overall';
+            try { saved = localStorage.getItem('oli_home_split') || 'overall'; } catch (e) {}
+            setSplit(SPLITS.indexOf(saved) >= 0 ? saved : 'overall');
+        })();
     </script>
 <script src="live-sync.js" defer></script>
 </body>
