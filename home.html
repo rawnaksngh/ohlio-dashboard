@@ -279,6 +279,11 @@
         .wn-tag.live { background: var(--neon-purple); color: #fff; }
         .wn-text { font-size: 0.62rem; color: #8a8a8a; line-height: 1.35; }
         .wn-date { font-size: 0.55rem; color: #555; }
+        .wn-notes { list-style: none; margin: 0; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; background: var(--card-solid); border: 1px solid var(--border-crisp); border-radius: 10px; }
+        .wn-notes-title { font-size: 0.55rem; font-weight: 800; letter-spacing: 0.06em; color: #666; text-transform: uppercase; }
+        .wn-notes li { display: flex; gap: 6px; font-size: 0.6rem; color: #9a9a9a; line-height: 1.35; }
+        .wn-notes li.wn-notes-title::before { display: none; }
+        .wn-notes li::before { content: ''; flex: none; width: 5px; height: 5px; margin-top: 5px; border-radius: 50%; background: var(--neon-cyan); }
         .new-pill { display: inline-block; flex: none; align-self: center; margin-right: auto; margin-left: 6px; line-height: 1.4; font-size: 0.48rem; font-weight: 900; letter-spacing: 0.06em; padding: 1px 5px; border-radius: 99px; color: #000; background: var(--neon-cyan); vertical-align: middle; animation: newpulse 1.8s ease-in-out infinite; }
         @keyframes newpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(0,255,213,0.55); } 50% { box-shadow: 0 0 0 4px rgba(0,255,213,0); } }
         .wn-flash { animation: wnflash 1.6s ease-out 1; }
@@ -616,6 +621,12 @@
                         <span class="wn-date">Last data update: <b data-live-updated>shows once connected</b></span>
                     </span>
                 </button>
+                <ul class="wn-notes">
+                    <li class="wn-notes-title">Change notes · 4 Dec 2026</li>
+                    <li>Execution Status: new Overall / Channel wise / State wise filter, figures pulled live from the daily DCR.</li>
+                    <li>Right panel tidied: Quarterly Plans, Business Update, Meeting Notes, Milestone 100cr and Deadlines cards removed (pages still exist).</li>
+                    <li>Notifications panel added here to flag what's new on the dashboard.</li>
+                </ul>
             </div>
 
             <!-- Hidden on request 2026-12-04: Quarterly Plans, Business Update, Meeting Notes, Milestone 100cr, Deadlines. Remove style to restore. -->
