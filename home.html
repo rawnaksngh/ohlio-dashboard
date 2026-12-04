@@ -247,8 +247,6 @@
         .kpi-filter { display: inline-flex; gap: 4px; padding: 3px; background: rgba(255,255,255,0.03); border: 1px solid var(--border-crisp); border-radius: 8px; align-self: flex-start; }
         .kpi-filter button { background: transparent; border: 0; color: #888888; font-size: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 10px; border-radius: 5px; cursor: pointer; }
         .kpi-filter button:hover { color: #ffffff; }
-        .kpi-filter-link { color: var(--neon-orange); font-size: 0.6rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 10px; border-radius: 5px; text-decoration: none; }
-        .kpi-filter-link:hover { background: rgba(255, 149, 0, 0.12); }
         .kpi-filter button.on { background: rgba(0, 255, 213, 0.12); color: var(--neon-cyan); }
         .mini-chart-card { cursor: pointer; }
         .kpi-split { display: none; grid-template-columns: 1fr 70px 70px; column-gap: 10px; row-gap: 5px; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.08); }
@@ -491,7 +489,6 @@
                     <button type="button" class="on" data-split-btn="overall" onclick="setSplit('overall')">Overall</button>
                     <button type="button" data-split-btn="channel" onclick="setSplit('channel')">Channel wise</button>
                     <button type="button" data-split-btn="state" onclick="setSplit('state')">State wise</button>
-                    <a href="channel-universe.html" id="universeLink" class="kpi-filter-link" title="Channel universe, targets and agent insights">Universe →</a>
                 </div>
                 <div class="charts-container" id="kpiCharts">
                     <!-- VALUE CARD (source: DCR MTD Summary — Value Lakhs; bar scaled to ₹45 L) — updated 30 Nov'26 -->
