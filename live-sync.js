@@ -103,6 +103,7 @@
       : state === 'offline' ? 'showing saved figures' : '';
     badge.className = 'oli-live-badge' + (state === 'live' ? ' on' : state === 'syncing' ? ' sync' : '');
     badge.querySelector('.oli-live-txt').textContent = main + (state === 'live' && lastSync ? ' · synced ' + clock(lastSync) : state === 'offline' ? ' · saved figures' : '');
+    if (latest) document.querySelectorAll('[data-live-updated]').forEach(function (el) { el.textContent = fmtTime(latest); });
     document.querySelectorAll('[data-live-status]').forEach(function (chip) {
       chip.className = 'oli-live-chip' + (state === 'live' ? ' on' : state === 'syncing' || state === 'connecting' ? ' sync' : ' off');
       chip.innerHTML = '<span class="oli-live-dot"></span><span>' + main + '</span>' + (sub ? '<span class="oli-live-sub">' + sub.replace(/^ · /, '') + '</span>' : '');

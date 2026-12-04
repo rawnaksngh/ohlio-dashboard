@@ -263,6 +263,27 @@
         #kpiCharts .mini-chart-card:nth-child(2) .split-bar { color: var(--neon-orange); }
         #kpiCharts .mini-chart-card:nth-child(3) .split-bar { color: var(--neon-purple); }
 
+        /* --- WHAT'S NEW (replaces old Notifications & Controls cards) --- */
+        .whatsnew { display: flex; flex-direction: column; gap: 10px; }
+        .whatsnew-head { display: flex; align-items: center; justify-content: space-between; }
+        .whatsnew-heading { font-size: 0.8rem; text-transform: uppercase; color: var(--neon-orange); font-weight: 800; letter-spacing: 0.02em; }
+        .whatsnew-count { font-size: 0.55rem; font-weight: 800; color: #000; background: var(--neon-orange); border-radius: 99px; padding: 2px 7px; }
+        .wn-item { display: flex; gap: 10px; align-items: flex-start; background: var(--card-solid); border: 1px solid var(--border-crisp); border-radius: 10px; padding: 10px 12px; cursor: pointer; text-align: left; color: #fff; font: inherit; width: 100%; }
+        .wn-item:hover { border-color: #3a3a3a; }
+        .wn-item.wn-new { border-color: rgba(0,255,213,0.55); background: rgba(0,255,213,0.05); }
+        .wn-icon { font-size: 0.95rem; line-height: 1.2; }
+        .wn-body { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 3px; }
+        .wn-top { display: flex; align-items: center; gap: 6px; }
+        .wn-title { font-size: 0.74rem; font-weight: 800; }
+        .wn-tag { font-size: 0.5rem; font-weight: 900; letter-spacing: 0.06em; padding: 1px 6px; border-radius: 99px; color: #000; background: var(--neon-cyan); }
+        .wn-tag.live { background: var(--neon-purple); color: #fff; }
+        .wn-text { font-size: 0.62rem; color: #8a8a8a; line-height: 1.35; }
+        .wn-date { font-size: 0.55rem; color: #555; }
+        .new-pill { display: inline-block; flex: none; align-self: center; margin-right: auto; margin-left: 6px; line-height: 1.4; font-size: 0.48rem; font-weight: 900; letter-spacing: 0.06em; padding: 1px 5px; border-radius: 99px; color: #000; background: var(--neon-cyan); vertical-align: middle; animation: newpulse 1.8s ease-in-out infinite; }
+        @keyframes newpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(0,255,213,0.55); } 50% { box-shadow: 0 0 0 4px rgba(0,255,213,0); } }
+        .wn-flash { animation: wnflash 1.6s ease-out 1; }
+        @keyframes wnflash { 0% { box-shadow: 0 0 0 2px var(--neon-cyan); } 100% { box-shadow: 0 0 0 2px rgba(0,255,213,0); } }
+
         /* --- NOTIFICATIONS --- */
         .notification-section { display: flex; flex-direction: column; gap: 12px; }
         .notification-heading { font-size: 0.8rem; text-transform: uppercase; color: var(--neon-orange); font-weight: 800; }
@@ -456,10 +477,10 @@
         <aside class="right-panel">
             <div class="chart-section" style="display:flex;flex-direction:column;gap:12px;">
                 <div class="metrics-head-row">
-                    <span class="metrics-heading" onclick="cycleSplit()" title="Click to break down channel-wise or state-wise">MTD / YTD Execution Status</span>
+                    <span class="metrics-heading" onclick="cycleSplit()" title="Click to break down channel-wise or state-wise">MTD / YTD Execution Status</span><span class="new-pill" title="Channel &amp; State filter added 4 Dec 2026">NEW</span>
                     <span class="metrics-caption">MTD Nov'26 · YTD AMJJASON'26 · Achieved / Target</span>
                 </div>
-                <div class="kpi-filter" role="tablist" aria-label="Break down by">
+                <div class="kpi-filter" id="kpiFilter" role="tablist" aria-label="Break down by">
                     <button type="button" class="on" data-split-btn="overall" onclick="setSplit('overall')">Overall</button>
                     <button type="button" data-split-btn="channel" onclick="setSplit('channel')">Channel wise</button>
                     <button type="button" data-split-btn="state" onclick="setSplit('state')">State wise</button>
@@ -573,6 +594,30 @@
                 </div>
             </div>
 
+            <!-- WHAT'S NEW: highlights of recent dashboard updates. Add new items at the top. -->
+            <div class="whatsnew">
+                <div class="whatsnew-head">
+                    <span class="whatsnew-heading">Notifications</span>
+                    <span class="whatsnew-count">1 NEW</span>
+                </div>
+                <button type="button" class="wn-item wn-new" onclick="wnShow('kpiFilter')">
+                    <span class="wn-icon">🧭</span>
+                    <span class="wn-body">
+                        <span class="wn-top"><span class="wn-title">Channel &amp; State filter</span><span class="wn-tag">NEW</span></span>
+                        <span class="wn-text">MTD / YTD Execution Status can now be split Channel wise (MT, GT, QC, E-com) and State wise (NCR, W-UP, Chandigarh, Gujarat, Bangalore).</span>
+                        <span class="wn-date">Updated 4 Dec 2026</span>
+                    </span>
+                </button>
+                <button type="button" class="wn-item" onclick="wnShow('kpiCharts')">
+                    <span class="wn-icon">📊</span>
+                    <span class="wn-body">
+                        <span class="wn-top"><span class="wn-title">Live figures from daily DCR</span><span class="wn-tag live">LIVE</span></span>
+                        <span class="wn-text">Value, coverage and volume refresh automatically when the daily DCR is uploaded in Admin.</span>
+                        <span class="wn-date">Last data update: <b data-live-updated>shows once connected</b></span>
+                    </span>
+                </button>
+            </div>
+
             <!-- Hidden on request 2026-12-04: Quarterly Plans, Business Update, Meeting Notes, Milestone 100cr, Deadlines. Remove style to restore. -->
             <div class="notification-section" style="display:none">
                 <span class="notification-heading">Notifications & Controls</span>
@@ -623,6 +668,11 @@
     </div>
 
     <script>
+        function wnShow(id) {
+            var el = document.getElementById(id); if (!el) return;
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.remove('wn-flash'); void el.offsetWidth; el.classList.add('wn-flash');
+        }
         function toggleDeadlines() {
             var pop = document.getElementById('deadlinePop');
             pop.style.display = (pop.style.display === 'block') ? 'none' : 'block';
