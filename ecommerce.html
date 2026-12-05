@@ -331,6 +331,7 @@
         table.trend-table th.mth{color:rgba(255,255,255,.6);background:rgba(255,255,255,.03);text-align:right}
         table.trend-table tr.total-row td{font-weight:800;color:#fff;background:rgba(255,255,255,.06);border-bottom:none}
         table.trend-table td.trend{text-align:center}
+        .mtd-tag{font-size:.6rem;font-weight:700;letter-spacing:.04em;opacity:.7;margin-left:3px}
         .trend-note{margin:14px 0 0;font-size:.68rem;color:rgba(255,255,255,.45);letter-spacing:.3px}
     </style>
 </head>
@@ -345,8 +346,8 @@
                 <thead>
                     <tr>
                         <th rowspan="2" class="col-account">Type</th>
-                        <th colspan="3" class="grp-amjj">AMJ-JAS-ON26</th>
-                        <th colspan="3" class="grp-mtd">MTD Nov'26</th>
+                        <th colspan="3" class="grp-amjj"><span data-live="dcr.ytd" data-live-row="DCR month" data-live-col="Year-to-date label">AMJ-JAS-OND26</span></th>
+                        <th colspan="3" class="grp-mtd">MTD <span data-live="dcr.mtd" data-live-row="DCR month" data-live-col="MTD label">Dec'26</span></th>
                     </tr>
                     <tr>
                         <th class="sub-amjj">Total Case</th>
@@ -406,18 +407,18 @@
         <div class="table-scroll">
             <table class="sales report trend-table">
                 <thead>
-                    <tr><th class="col-account">Account</th><th class="mth">Aug</th><th class="mth">Sep</th><th class="mth">Oct</th><th class="mth">Nov</th><th class="mth" style="text-align:center">Trend</th></tr>
+                    <tr><th class="col-account">Account</th><th class="mth"><span data-live="dcr.m2" data-live-row="DCR month" data-live-col="2 months back">Oct</span></th><th class="mth"><span data-live="dcr.m1" data-live-row="DCR month" data-live-col="1 month back">Nov</span></th><th class="mth"><span data-live="dcr.m0" data-live-row="DCR month" data-live-col="Latest month">Dec</span> <span class="mtd-tag">MTD</span></th><th class="mth" style="text-align:center">Trend</th></tr>
                 </thead>
                 <tbody>
-                    <tr><td class="account">Shopify Ecom</td><td class="num" data-live="t1.shopify-ecom.c1" data-live-row="Shopify Ecom" data-live-col="August · Aug cases">0.69</td><td class="num" data-live="t1.shopify-ecom.c2" data-live-row="Shopify Ecom" data-live-col="September · Sep cases">1.06</td><td class="num" data-live="t1.shopify-ecom.c3" data-live-row="Shopify Ecom" data-live-col="October · Oct cases">0.17</td><td class="num" data-live="t1.shopify-ecom.c4" data-live-row="Shopify Ecom" data-live-col="November · Nov cases">0.89</td><td class="trend"></td></tr>
-                    <tr><td class="account">Amazon Ecom</td><td class="num" data-live="t1.amazon-ecom.c1" data-live-row="Amazon Ecom" data-live-col="August · Aug cases">0.33</td><td class="num" data-live="t1.amazon-ecom.c2" data-live-row="Amazon Ecom" data-live-col="September · Sep cases">-0.58</td><td class="num" data-live="t1.amazon-ecom.c3" data-live-row="Amazon Ecom" data-live-col="October · Oct cases">2.17</td><td class="num" data-live="t1.amazon-ecom.c4" data-live-row="Amazon Ecom" data-live-col="November · Nov cases">1.78</td><td class="trend"></td></tr>
-                    <tr><td class="account">Flipkart Ecom</td><td class="num" data-live="t1.flipkart-ecom.c1" data-live-row="Flipkart Ecom" data-live-col="August · Aug cases">0.00</td><td class="num" data-live="t1.flipkart-ecom.c2" data-live-row="Flipkart Ecom" data-live-col="September · Sep cases">0.03</td><td class="num" data-live="t1.flipkart-ecom.c3" data-live-row="Flipkart Ecom" data-live-col="October · Oct cases">0.14</td><td class="num" data-live="t1.flipkart-ecom.c4" data-live-row="Flipkart Ecom" data-live-col="November · Nov cases">0.06</td><td class="trend"></td></tr>
-                    <tr><td class="account">Meesho Ecom</td><td class="num" data-live="t1.meesho-ecom.c1" data-live-row="Meesho Ecom" data-live-col="August · Aug cases">0.75</td><td class="num" data-live="t1.meesho-ecom.c2" data-live-row="Meesho Ecom" data-live-col="September · Sep cases">-0.08</td><td class="num" data-live="t1.meesho-ecom.c3" data-live-row="Meesho Ecom" data-live-col="October · Oct cases">0.00</td><td class="num" data-live="t1.meesho-ecom.c4" data-live-row="Meesho Ecom" data-live-col="November · Nov cases">0.00</td><td class="trend"></td></tr>
-                    <tr class="total-row"><td class="account">Total</td><td class="num">1.77</td><td class="num">0.43</td><td class="num">2.48</td><td class="num">2.73</td><td class="trend"></td></tr>
+                    <tr><td class="account">Shopify Ecom</td><td class="num" data-live="t1.shopify-ecom.m2c" data-live-row="Shopify Ecom" data-live-col="2 months back · cases">0.17</td><td class="num" data-live="t1.shopify-ecom.m1c" data-live-row="Shopify Ecom" data-live-col="1 month back · cases">0.89</td><td class="num" data-live="t1.shopify-ecom.m0c" data-live-row="Shopify Ecom" data-live-col="Latest month · cases">0.00</td><td class="trend"></td></tr>
+                    <tr><td class="account">Amazon Ecom</td><td class="num" data-live="t1.amazon-ecom.m2c" data-live-row="Amazon Ecom" data-live-col="2 months back · cases">2.17</td><td class="num" data-live="t1.amazon-ecom.m1c" data-live-row="Amazon Ecom" data-live-col="1 month back · cases">1.78</td><td class="num" data-live="t1.amazon-ecom.m0c" data-live-row="Amazon Ecom" data-live-col="Latest month · cases">0.39</td><td class="trend"></td></tr>
+                    <tr><td class="account">Flipkart Ecom</td><td class="num" data-live="t1.flipkart-ecom.m2c" data-live-row="Flipkart Ecom" data-live-col="2 months back · cases">0.14</td><td class="num" data-live="t1.flipkart-ecom.m1c" data-live-row="Flipkart Ecom" data-live-col="1 month back · cases">0.06</td><td class="num" data-live="t1.flipkart-ecom.m0c" data-live-row="Flipkart Ecom" data-live-col="Latest month · cases">0.00</td><td class="trend"></td></tr>
+                    <tr><td class="account">Meesho Ecom</td><td class="num" data-live="t1.meesho-ecom.m2c" data-live-row="Meesho Ecom" data-live-col="2 months back · cases">0.00</td><td class="num" data-live="t1.meesho-ecom.m1c" data-live-row="Meesho Ecom" data-live-col="1 month back · cases">0.00</td><td class="num" data-live="t1.meesho-ecom.m0c" data-live-row="Meesho Ecom" data-live-col="Latest month · cases">0.00</td><td class="trend"></td></tr>
+                    <tr class="total-row"><td class="account">Total</td><td class="num">2.48</td><td class="num">2.73</td><td class="num">0.39</td><td class="trend"></td></tr>
                 </tbody>
             </table>
         </div>
-        <p class="trend-note">Cases by month from Oli Ohh DCR 30 Nov · Retailer SKU Wise Value. Negative = returns / credit notes. Arrow compares Nov with Oct.</p>
+        <p class="trend-note">Cases for the latest three months from the Oli Ohh DCR (up to <span data-live="dcr.date" data-live-row="DCR month" data-live-col="DCR date">3 Dec</span>) · Retailer SKU Wise Value. Months move forward with each DCR; the latest month is month-to-date. Negative = returns / credit notes. Arrow compares the latest month with the one before.</p>
     </div>
 
     <div class="container">
@@ -486,7 +487,7 @@
         </div>
     </a>
 
-<script>window.REPORT_CFG={channel:'E-Commerce',theme:'dark',sumTotal:true,cols:{},months:[{m:'Aug',c:1},{m:'Sep',c:2},{m:'Oct',c:3},{m:'Nov',c:4}]};</script>
+<script>window.REPORT_CFG={channel:'E-Commerce',theme:'dark',sumTotal:true,cols:{},months:[{k:2,m:'Oct',c:1},{k:1,m:'Nov',c:2},{k:0,m:'Dec',c:3}]};</script>
 <script src="report-insights.js" defer></script>
 <script src="live-sync.js" defer></script>
 </body>

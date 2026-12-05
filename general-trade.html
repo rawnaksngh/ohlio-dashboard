@@ -60,6 +60,7 @@
   tbody tr:hover{background:#f2efe6}
   .dash{color:#b7b1a2}
 
+  .mtd-tag{font-size:.62rem;font-weight:700;letter-spacing:.04em;opacity:.7;margin-left:4px}
   td.trend{text-align:center;font-size:.9rem;font-weight:700}
   .trend-up{color:#15803d}
   .trend-down{color:#c02626}
@@ -87,7 +88,7 @@
 
   <header>
     <h1>General Trade Report</h1>
-    <p class="sub">Region-wise General Trade outlet coverage, cases and value — overall and August to November (DCR up to 30 Nov).</p>
+    <p class="sub">Region-wise General Trade outlet coverage, cases and value — overall and the latest three months (DCR up to <span data-live="dcr.date" data-live-row="DCR month" data-live-col="DCR date">3 Dec</span>).</p>
   </header>
 
   <section id="insights" aria-label="Key insights"></section>
@@ -99,10 +100,9 @@
           <tr class="grouphead">
             <th></th>
             <th class="g-all" colspan="4">Overall</th>
-            <th colspan="2">August</th>
-            <th colspan="2">September</th>
-            <th colspan="2">October</th>
-            <th colspan="2">November</th>
+            <th colspan="2"><span data-live="dcr.m2.long" data-live-row="DCR month" data-live-col="2 months back (name)">October</span></th>
+            <th colspan="2"><span data-live="dcr.m1.long" data-live-row="DCR month" data-live-col="1 month back (name)">November</span></th>
+            <th colspan="2"><span data-live="dcr.m0.long" data-live-row="DCR month" data-live-col="Latest month (name)">December</span> <span class="mtd-tag">MTD</span></th>
             <th></th>
           </tr>
           <tr class="cols">
@@ -111,29 +111,27 @@
             <th>Billed stores</th>
             <th>Total cases</th>
             <th>Total value</th>
-            <th>Aug billed stores</th>
-            <th>Aug cases</th>
-            <th>Sep billed stores</th>
-            <th>Sep cases</th>
-            <th>Oct billed stores</th>
-            <th>Oct cases</th>
-            <th>Nov billed stores</th>
-            <th>Nov cases</th>
+            <th><span data-live="dcr.m2" data-live-row="DCR month" data-live-col="2 months back">Oct</span> billed stores</th>
+            <th><span data-live="dcr.m2">Oct</span> cases</th>
+            <th><span data-live="dcr.m1" data-live-row="DCR month" data-live-col="1 month back">Nov</span> billed stores</th>
+            <th><span data-live="dcr.m1">Nov</span> cases</th>
+            <th><span data-live="dcr.m0" data-live-row="DCR month" data-live-col="Latest month">Dec</span> billed stores</th>
+            <th><span data-live="dcr.m0">Dec</span> cases</th>
             <th style="width:9%;text-align:center">Trend</th>
           </tr>
         </thead>
         <tbody>
-          <tr><td>NCR</td><td data-live="t0.ncr.c1" data-live-row="NCR" data-live-col="Overall · Total coverage">27</td><td data-live="t0.ncr.c2" data-live-row="NCR" data-live-col="Overall · Billed stores">9</td><td data-live="t0.ncr.c3" data-live-row="NCR" data-live-col="Overall · Total cases">313.86</td><td data-live="t0.ncr.c4" data-live-row="NCR" data-live-col="Overall · Total value">4.39 L</td><td data-live="t0.ncr.c5" data-live-row="NCR" data-live-col="August · Aug billed stores">4</td><td data-live="t0.ncr.c6" data-live-row="NCR" data-live-col="August · Aug cases">3.17</td><td data-live="t0.ncr.c7" data-live-row="NCR" data-live-col="September · Sep billed stores">4</td><td data-live="t0.ncr.c8" data-live-row="NCR" data-live-col="September · Sep cases">1.75</td><td data-live="t0.ncr.c9" data-live-row="NCR" data-live-col="October · Oct billed stores">6</td><td data-live="t0.ncr.c10" data-live-row="NCR" data-live-col="October · Oct cases">6.08</td><td data-live="t0.ncr.c11" data-live-row="NCR" data-live-col="November · Nov billed stores">5</td><td data-live="t0.ncr.c12" data-live-row="NCR" data-live-col="November · Nov cases">218.06</td><td class="trend"></td></tr>
-          <tr><td>Chandigarh</td><td data-live="t0.chandigarh.c1" data-live-row="Chandigarh" data-live-col="Overall · Total coverage">2</td><td data-live="t0.chandigarh.c2" data-live-row="Chandigarh" data-live-col="Overall · Billed stores">1</td><td data-live="t0.chandigarh.c3" data-live-row="Chandigarh" data-live-col="Overall · Total cases">1.33</td><td data-live="t0.chandigarh.c4" data-live-row="Chandigarh" data-live-col="Overall · Total value">0.04 L</td><td data-live="t0.chandigarh.c5" data-live-row="Chandigarh" data-live-col="August · Aug billed stores">1</td><td data-live="t0.chandigarh.c6" data-live-row="Chandigarh" data-live-col="August · Aug cases">1.00</td><td data-live="t0.chandigarh.c7" data-live-row="Chandigarh" data-live-col="September · Sep billed stores">0</td><td data-live="t0.chandigarh.c8" data-live-row="Chandigarh" data-live-col="September · Sep cases">0.00</td><td data-live="t0.chandigarh.c9" data-live-row="Chandigarh" data-live-col="October · Oct billed stores">0</td><td data-live="t0.chandigarh.c10" data-live-row="Chandigarh" data-live-col="October · Oct cases">0.00</td><td data-live="t0.chandigarh.c11" data-live-row="Chandigarh" data-live-col="November · Nov billed stores">0</td><td data-live="t0.chandigarh.c12" data-live-row="Chandigarh" data-live-col="November · Nov cases">0.00</td><td class="trend"></td></tr>
-          <tr><td>Gujarat</td><td data-live="t0.gujarat.c1" data-live-row="Gujarat" data-live-col="Overall · Total coverage">6</td><td data-live="t0.gujarat.c2" data-live-row="Gujarat" data-live-col="Overall · Billed stores">0</td><td data-live="t0.gujarat.c3" data-live-row="Gujarat" data-live-col="Overall · Total cases">0.00</td><td data-live="t0.gujarat.c4" data-live-row="Gujarat" data-live-col="Overall · Total value">0.00 L</td><td data-live="t0.gujarat.c5" data-live-row="Gujarat" data-live-col="August · Aug billed stores">0</td><td data-live="t0.gujarat.c6" data-live-row="Gujarat" data-live-col="August · Aug cases">0.00</td><td data-live="t0.gujarat.c7" data-live-row="Gujarat" data-live-col="September · Sep billed stores">0</td><td data-live="t0.gujarat.c8" data-live-row="Gujarat" data-live-col="September · Sep cases">0.00</td><td data-live="t0.gujarat.c9" data-live-row="Gujarat" data-live-col="October · Oct billed stores">0</td><td data-live="t0.gujarat.c10" data-live-row="Gujarat" data-live-col="October · Oct cases">0.00</td><td data-live="t0.gujarat.c11" data-live-row="Gujarat" data-live-col="November · Nov billed stores">0</td><td data-live="t0.gujarat.c12" data-live-row="Gujarat" data-live-col="November · Nov cases">0.00</td><td class="trend"></td></tr>
-          <tr class="total-row"><td>Total</td><td data-live="t0.total.c1" data-live-row="Total" data-live-col="Overall · Total coverage">35</td><td data-live="t0.total.c2" data-live-row="Total" data-live-col="Overall · Billed stores">10</td><td data-live="t0.total.c3" data-live-row="Total" data-live-col="Overall · Total cases">315.19</td><td data-live="t0.total.c4" data-live-row="Total" data-live-col="Overall · Total value">4.43 L</td><td data-live="t0.total.c5" data-live-row="Total" data-live-col="August · Aug billed stores">5</td><td data-live="t0.total.c6" data-live-row="Total" data-live-col="August · Aug cases">4.17</td><td data-live="t0.total.c7" data-live-row="Total" data-live-col="September · Sep billed stores">4</td><td data-live="t0.total.c8" data-live-row="Total" data-live-col="September · Sep cases">1.75</td><td data-live="t0.total.c9" data-live-row="Total" data-live-col="October · Oct billed stores">6</td><td data-live="t0.total.c10" data-live-row="Total" data-live-col="October · Oct cases">6.08</td><td data-live="t0.total.c11" data-live-row="Total" data-live-col="November · Nov billed stores">5</td><td data-live="t0.total.c12" data-live-row="Total" data-live-col="November · Nov cases">218.06</td><td class="trend"></td></tr>
+          <tr><td>NCR</td><td data-live="t0.ncr.c1" data-live-row="NCR" data-live-col="Overall · Total coverage">27</td><td data-live="t0.ncr.c2" data-live-row="NCR" data-live-col="Overall · Billed stores">9</td><td data-live="t0.ncr.c3" data-live-row="NCR" data-live-col="Overall · Total cases">313.86</td><td data-live="t0.ncr.c4" data-live-row="NCR" data-live-col="Overall · Total value">4.39 L</td><td data-live="t0.ncr.m2b" data-live-row="NCR" data-live-col="2 months back · billed stores">6</td><td data-live="t0.ncr.m2c" data-live-row="NCR" data-live-col="2 months back · cases">6.08</td><td data-live="t0.ncr.m1b" data-live-row="NCR" data-live-col="1 month back · billed stores">5</td><td data-live="t0.ncr.m1c" data-live-row="NCR" data-live-col="1 month back · cases">218.06</td><td data-live="t0.ncr.m0b" data-live-row="NCR" data-live-col="Latest month · billed stores">0</td><td data-live="t0.ncr.m0c" data-live-row="NCR" data-live-col="Latest month · cases">0.00</td><td class="trend"></td></tr>
+          <tr><td>Chandigarh</td><td data-live="t0.chandigarh.c1" data-live-row="Chandigarh" data-live-col="Overall · Total coverage">2</td><td data-live="t0.chandigarh.c2" data-live-row="Chandigarh" data-live-col="Overall · Billed stores">1</td><td data-live="t0.chandigarh.c3" data-live-row="Chandigarh" data-live-col="Overall · Total cases">1.33</td><td data-live="t0.chandigarh.c4" data-live-row="Chandigarh" data-live-col="Overall · Total value">0.04 L</td><td data-live="t0.chandigarh.m2b" data-live-row="Chandigarh" data-live-col="2 months back · billed stores">0</td><td data-live="t0.chandigarh.m2c" data-live-row="Chandigarh" data-live-col="2 months back · cases">0.00</td><td data-live="t0.chandigarh.m1b" data-live-row="Chandigarh" data-live-col="1 month back · billed stores">0</td><td data-live="t0.chandigarh.m1c" data-live-row="Chandigarh" data-live-col="1 month back · cases">0.00</td><td data-live="t0.chandigarh.m0b" data-live-row="Chandigarh" data-live-col="Latest month · billed stores">0</td><td data-live="t0.chandigarh.m0c" data-live-row="Chandigarh" data-live-col="Latest month · cases">0.00</td><td class="trend"></td></tr>
+          <tr><td>Gujarat</td><td data-live="t0.gujarat.c1" data-live-row="Gujarat" data-live-col="Overall · Total coverage">6</td><td data-live="t0.gujarat.c2" data-live-row="Gujarat" data-live-col="Overall · Billed stores">0</td><td data-live="t0.gujarat.c3" data-live-row="Gujarat" data-live-col="Overall · Total cases">0.00</td><td data-live="t0.gujarat.c4" data-live-row="Gujarat" data-live-col="Overall · Total value">0.00 L</td><td data-live="t0.gujarat.m2b" data-live-row="Gujarat" data-live-col="2 months back · billed stores">0</td><td data-live="t0.gujarat.m2c" data-live-row="Gujarat" data-live-col="2 months back · cases">0.00</td><td data-live="t0.gujarat.m1b" data-live-row="Gujarat" data-live-col="1 month back · billed stores">0</td><td data-live="t0.gujarat.m1c" data-live-row="Gujarat" data-live-col="1 month back · cases">0.00</td><td data-live="t0.gujarat.m0b" data-live-row="Gujarat" data-live-col="Latest month · billed stores">0</td><td data-live="t0.gujarat.m0c" data-live-row="Gujarat" data-live-col="Latest month · cases">0.00</td><td class="trend"></td></tr>
+          <tr class="total-row"><td>Total</td><td data-live="t0.total.c1" data-live-row="Total" data-live-col="Overall · Total coverage">35</td><td data-live="t0.total.c2" data-live-row="Total" data-live-col="Overall · Billed stores">10</td><td data-live="t0.total.c3" data-live-row="Total" data-live-col="Overall · Total cases">315.19</td><td data-live="t0.total.c4" data-live-row="Total" data-live-col="Overall · Total value">4.43 L</td><td data-live="t0.total.m2b" data-live-row="Total" data-live-col="2 months back · billed stores">6</td><td data-live="t0.total.m2c" data-live-row="Total" data-live-col="2 months back · cases">6.08</td><td data-live="t0.total.m1b" data-live-row="Total" data-live-col="1 month back · billed stores">5</td><td data-live="t0.total.m1c" data-live-row="Total" data-live-col="1 month back · cases">218.06</td><td data-live="t0.total.m0b" data-live-row="Total" data-live-col="Latest month · billed stores">0</td><td data-live="t0.total.m0c" data-live-row="Total" data-live-col="Latest month · cases">0.00</td><td class="trend"></td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
   <div class="footnote">
-    <span class="src">Source: DCR · Retailer SKU Wise Value (Type = General Trade). Trend = Aug→Nov cases, arrow compares Nov with Oct.</span>
+    <span class="src">Source: DCR · Retailer SKU Wise Value (Type = General Trade). Months move forward automatically with each DCR; the latest month is month-to-date. Trend = cases over the three months, arrow compares the latest month with the one before.</span>
     <span id="genline"></span>
   </div>
 
@@ -141,7 +139,7 @@
   document.getElementById('genline').textContent =
     "Generated " + new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
 </script>
-<script>window.REPORT_CFG={channel:'General Trade',cols:{cov:1,billed:2,cases:3},months:[{m:'Aug',b:5,c:6},{m:'Sep',b:7,c:8},{m:'Oct',b:9,c:10},{m:'Nov',b:11,c:12}]};</script>
+<script>window.REPORT_CFG={channel:'General Trade',cols:{cov:1,billed:2,cases:3},months:[{k:2,m:'Oct',b:5,c:6},{k:1,m:'Nov',b:7,c:8},{k:0,m:'Dec',b:9,c:10}]};</script>
 <script src="report-insights.js" defer></script>
 <script src="live-sync.js" defer></script>
 </body>
