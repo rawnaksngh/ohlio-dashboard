@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Channel Universe Agent | Oli Ohh</title>
+<style>
+  :root { --cyan: #00ffd5; --purple: #af52de; --orange: #ff9500; --red: #ff3b30; --green: #34c759; --card: #13191d; --panel: #0c1114; --line: rgba(255,255,255,0.1); --muted: #8a8a8a; }
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  body { background: #05080a; color: #fff; min-height: 100vh; padding: 24px clamp(14px, 3vw, 36px) 60px; }
+  a { color: var(--cyan); text-decoration: none; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+  .back { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  h1 { font-size: 1.4rem; font-weight: 900; letter-spacing: 0.02em; margin-top: 6px; }
+  h1 span { color: var(--cyan); }
+  .sub { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+  h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; font-weight: 800; color: var(--orange); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  h2 small { font-size: 0.62rem; color: var(--muted); text-transform: none; letter-spacing: 0; font-weight: 600; }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; }
+  @media (max-width: 1000px) { .grid { grid-template-columns: 1fr; } }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .tile { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+  .tile b { display: block; font-size: 1.35rem; font-weight: 900; margin-top: 4px; }
+  .tile span { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 800; }
+  .tile i { font-style: normal; font-size: 0.62rem; color: var(--muted); }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.72rem; }
+  th { text-align: right; font-size: 0.56rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; color: #666; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  td { text-align: right; padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.05); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  td.l, th.l { text-align: left; white-space: normal; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+  tbody tr.on { background: rgba(0,255,213,0.07); }
+  tfoot td { font-weight: 800; border-top: 1px solid var(--line); }
+  .na { color: #444; }
+  .bar { display: inline-block; vertical-align: middle; width: 54px; height: 4px; border-radius: 3px; background: rgba(255,255,255,0.07); margin-left: 6px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--cyan); }
+  .pct-good { color: var(--green); } .pct-warn { color: var(--orange); } .pct-bad { color: var(--red); }
+  .insights { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+  .insights li { display: flex; gap: 9px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-left-width: 3px; border-radius: 9px; padding: 9px 11px; font-size: 0.72rem; line-height: 1.4; color: #d6d6d6; }
+  .insights li b { flex: none; font-size: 0.52rem; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; padding: 2px 6px; border-radius: 99px; color: #000; background: #666; margin-top: 1px; }
+  .insights li.good { border-left-color: var(--green); } .insights li.good b { background: var(--green); }
+  .insights li.info { border-left-color: var(--cyan); } .insights li.info b { background: var(--cyan); }
+  .insights li.warn { border-left-color: var(--orange); } .insights li.warn b { background: var(--orange); }
+  .insights li.bad { border-left-color: var(--red); } .insights li.bad b { background: var(--red); color: #fff; }
+  .chip { font-size: 0.58rem; font-weight: 800; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; text-transform: uppercase; letter-spacing: 0.4px; }
+  .chip.on { color: var(--cyan); border-color: rgba(0,255,213,0.5); background: rgba(0,255,213,0.08); }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+  select, input[type=search], input[type=number] { background: var(--card); color: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 6px 9px; font-size: 0.72rem; }
+  input[type=number] { width: 100px; text-align: right; }
+  button.btn { background: rgba(0,255,213,0.12); color: var(--cyan); border: 1px solid rgba(0,255,213,0.45); border-radius: 8px; padding: 7px 12px; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; }
+  button.btn:disabled { opacity: 0.45; cursor: default; }
+  button.btn.ghost { background: transparent; color: #bbb; border-color: var(--line); }
+  .tag { display: inline-block; font-size: 0.55rem; font-weight: 900; padding: 2px 7px; border-radius: 99px; letter-spacing: 0.04em; }
+  .tag.new { background: rgba(255,149,0,0.15); color: var(--orange); border: 1px solid rgba(255,149,0,0.45); }
+  .tag.in { background: rgba(52,199,89,0.12); color: var(--green); border: 1px solid rgba(52,199,89,0.4); }
+  .muted { color: var(--muted); font-size: 0.66rem; }
+  .note { font-size: 0.62rem; color: #666; margin-top: 8px; line-height: 1.45; }
+  .admin-only { display: none; }
+  body.is-admin .admin-only { display: block; }
+  body.is-admin th.admin-only, body.is-admin td.admin-only { display: table-cell; }
+  body.is-admin span.admin-only { display: inline; }
+  #toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); opacity: 0; transition: all .25s; background: #1b2328; border: 1px solid var(--line); padding: 9px 16px; border-radius: 99px; font-size: 0.72rem; pointer-events: none; z-index: 9; }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .empty { padding: 18px; text-align: center; color: var(--muted); font-size: 0.72rem; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <a class="back" href="home.html">← Mission Command</a>
+    <h1>Channel <span>Universe</span> Agent</h1>
+    <div class="sub" id="asOf">Loading the latest agent run…</div>
+  </div>
+  <div class="muted" id="who"></div>
+</header>
+
+<div class="tiles" id="tiles"></div>
+
+<div class="grid">
+  <section>
+    <h2>Channel universe vs target <small>click a channel for its regions and notes</small></h2>
+    <div class="scroll">
+      <table id="chTable">
+        <thead><tr>
+          <th>Channel</th><th>Universe<br>(DCR)</th><th>Potential</th><th>Billed MTD</th><th>Coverage</th>
+          <th>Billed target</th><th>Value MTD ₹L</th><th>Value target ₹L</th><th>Achieved</th><th>Lapsed</th><th>Never billed</th>
+        </tr></thead>
+        <tbody></tbody><tfoot></tfoot>
+      </table>
+    </div>
+    <div style="margin-top:16px">
+      <h2 id="rgTitle">Region split <small>all channels</small></h2>
+      <div class="scroll">
+        <table id="rgTable">
+          <thead><tr><th>Region</th><th>Universe</th><th>Billed MTD</th><th>Coverage</th><th>Billed last month</th><th>Billed YTD</th><th>Value MTD ₹L</th><th>Value YTD ₹L</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section>
+    <h2>Agent insights <small id="insFor">all channels</small></h2>
+    <ul class="insights" id="insights"><li class="info"><b>…</b>Loading</li></ul>
+    <p class="note">Written by the agent after every DCR upload, and again whenever a target or potential is changed.</p>
+  </section>
+</div>
+
+<section id="mapSec">
+  <h2>MT Standalone universe on the map <small>OpenStreetMap shops matched against your DCR outlets</small></h2>
+  <div class="scroll"><table id="areaTable">
+    <thead><tr><th>Area</th><th>Region</th><th>Standalone found</th><th>In DCR</th><th>Not in DCR</th><th>Chains</th><th>Kirana / convenience</th><th>Searched</th><th class="admin-only"></th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="controls" style="margin-top:14px">
+    <select id="fArea"><option value="">All areas</option></select>
+    <select id="fSeg">
+      <option value="MT Standalone">MT Standalone</option>
+      <option value="Chain">Chains</option>
+      <option value="Kirana / convenience">Kirana / convenience</option>
+      <option value="">All shop types</option>
+    </select>
+    <button class="chip on" data-dcr="new">Not in DCR</button>
+    <button class="chip" data-dcr="in">In DCR</button>
+    <button class="chip" data-dcr="">All</button>
+    <input type="search" id="fQ" placeholder="Search name or address">
+    <button class="btn ghost" id="csvBtn">Download CSV</button>
+    <span class="admin-only"><button class="btn" id="refreshAll">Search map for all areas</button></span>
+  </div>
+  <div class="scroll"><table id="storeTable">
+    <thead><tr><th class="l">Store</th><th class="l">Address</th><th>Area</th><th>Type</th><th>Status</th><th>Map</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="muted" id="storeCount" style="margin-top:8px"></div>
+  <p class="note">OpenStreetMap is free but incomplete in India, so treat "Not in DCR" as a lead list to verify on the ground. A store counts as "In DCR" when its name closely matches a DCR outlet in the same area.</p>
+</section>
+
+<section class="admin-only" id="inputsSec">
+  <h2>Targets and potential <small id="tgtMonth"></small></h2>
+  <div class="scroll"><table id="inTable">
+    <thead><tr><th>Channel</th><th>Market potential (outlets)</th><th>Value target ₹ Lakh</th><th>Billed outlet target</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <div class="controls" style="margin-top:12px"><button class="btn" id="saveInputs">Save and rerun insights</button></div>
+  <p class="note">Potential is your own estimate of all outlets in the channel. Targets apply to the month of the latest DCR.</p>
+</section>
+<p class="note" id="signInNote">Admins: <a href="admin.html">sign in on the Admin page</a> to set targets, potential, and run the map search.</p>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  var CFG = window.OLI_SUPABASE || { url: 'https://xujgslalxvuddsjnyyfv.supabase.co', key: 'sb_publishable_wENzyo941znj0HeV9smINw_1RJQLNSt' };
+  var db = window.supabase.createClient(CFG.url, CFG.key);
+  var $ = function (s) { return document.querySelector(s); };
+  var ORDER = ['Quick Commerce', 'MT Standalone', 'General Trade', 'MT Regional', 'E-Commerce', 'MT National', 'Others'];
+  var S = { run: null, stats: [], insights: [], universe: {}, targets: {}, cities: [], stores: [], runs: {}, channel: null, dcr: 'new', admin: false };
+
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function n0(v) { return v == null ? '<span class="na">–</span>' : Number(v).toLocaleString('en-IN'); }
+  function n2(v) { return v == null ? '<span class="na">–</span>' : Number(v).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function pct(a, b) { return b ? a / b * 100 : null; }
+  function pctCell(p, good, warn) {
+    if (p == null || !isFinite(p)) return '<span class="na">–</span>';
+    var cls = p >= good ? 'pct-good' : p >= warn ? 'pct-warn' : 'pct-bad';
+    return '<span class="' + cls + '">' + p.toFixed(p < 10 ? 1 : 0) + '%</span><span class="bar"><i style="width:' + Math.min(100, p).toFixed(1) + '%"></i></span>';
+  }
+  function toast(m, ms) { var t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(function () { t.classList.remove('show'); }, ms || 3200); }
+  function fmtDate(d) { try { return new Date(d).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return d; } }
+  function fmtTime(d) { try { return new Date(d).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return d; } }
+  function must(r) { if (r.error) throw new Error(r.error.message); return r.data; }
+
+  async function loadAll() {
+    var run = must(await db.from('channel_agent_runs').select('*').order('id', { ascending: false }).limit(1));
+    S.run = run[0] || null;
+    var res = await Promise.all([
+      S.run ? db.from('channel_agent_stats').select('*').eq('run_id', S.run.id) : { data: [] },
+      S.run ? db.from('channel_agent_insights').select('*').eq('run_id', S.run.id).order('sort') : { data: [] },
+      db.from('channel_universe').select('*'),
+      S.run ? db.from('channel_targets').select('*').eq('month', S.run.data_month) : { data: [] },
+      db.from('mt_universe_cities').select('*').eq('enabled', true).order('sort'),
+      db.from('mt_universe_runs').select('city,found,ran_at,error').order('id', { ascending: false }).limit(200)
+    ]);
+    S.stats = must(res[0]) || []; S.insights = must(res[1]) || [];
+    S.universe = {}; (must(res[2]) || []).forEach(function (r) { S.universe[r.channel] = r; });
+    S.targets = {}; (must(res[3]) || []).forEach(function (r) { S.targets[r.channel] = r; });
+    S.cities = must(res[4]) || [];
+    S.runs = {}; (must(res[5]) || []).forEach(function (r) { if (!S.runs[r.city]) S.runs[r.city] = r; });
+    await loadStores();
+    render();
+  }
+  async function loadStores() {
+    var all = [], from = 0, page = 1000;
+    for (;;) {
+      var rows = must(await db.from('mt_universe_stores').select('osm_key,city,region,name,brand,shop,address,lat,lon,segment,in_dcr,dcr_channel,dcr_billed_ytd').order('name').range(from, from + page - 1));
+      all = all.concat(rows || []);
+      if (!rows || rows.length < page) break;
+      from += page;
+    }
+    S.stores = all;
+  }
+
+  function render() {
+    $('#asOf').textContent = S.run
+      ? 'DCR data as of ' + fmtDate(S.run.data_date) + ' · MTD ' + S.run.month_label + ' · agent ran ' + fmtTime(S.run.ran_at)
+      : 'The agent has not run yet. It runs automatically after the next DCR upload.';
+    $('#tgtMonth').textContent = S.run ? 'for ' + S.run.month_label + ' ' + new Date(S.run.data_month).getFullYear() : '';
+    renderTiles(); renderChannels(); renderRegions(); renderInsights(); renderAreas(); renderStores(); renderInputs();
+  }
+
+  function totals() { return S.stats.filter(function (s) { return s.region === 'All'; }); }
+  function renderTiles() {
+    var t = totals(), sum = function (k) { return t.reduce(function (a, s) { return a + Number(s[k] || 0); }, 0); };
+    var mts = S.stores.filter(function (s) { return s.segment === 'MT Standalone'; });
+    var newN = mts.filter(function (s) { return !s.in_dcr; }).length;
+    var tiles = [
+      ['Universe (DCR outlets)', n0(sum('outlets')), 'across ' + t.filter(function (s) { return s.outlets > 0; }).length + ' channels'],
+      ['Billed MTD', n0(sum('billed_mtd')), (pct(sum('billed_mtd'), sum('outlets')) || 0).toFixed(1) + '% coverage'],
+      ['Lapsed this month', n0(sum('lapsed')), 'billed last month, not yet this month'],
+      ['Never billed', n0(sum('never_billed')), 'mapped, no bill this year'],
+      ['MT Standalone on map', n0(mts.length), mts.length ? n0(newN) + ' not in DCR' : 'run the map search']
+    ];
+    $('#tiles').innerHTML = tiles.map(function (x) { return '<div class="tile"><span>' + x[0] + '</span><b>' + x[1] + '</b><i>' + x[2] + '</i></div>'; }).join('');
+  }
+
+  function renderChannels() {
+    var rows = totals().slice().sort(function (a, b) { return ORDER.indexOf(a.channel) - ORDER.indexOf(b.channel); });
+    var T = { outlets: 0, billed_mtd: 0, value_mtd: 0, lapsed: 0, never_billed: 0, pot: 0, tb: 0, tv: 0 };
+    $('#chTable tbody').innerHTML = rows.map(function (s) {
+      var u = S.universe[s.channel] || {}, t = S.targets[s.channel] || {};
+      T.outlets += s.outlets; T.billed_mtd += s.billed_mtd; T.value_mtd += Number(s.value_mtd); T.lapsed += s.lapsed; T.never_billed += s.never_billed;
+      T.pot += Number(u.potential_outlets || 0); T.tb += Number(t.billed_outlets || 0); T.tv += Number(t.value_lakh || 0);
+      var ach = t.value_lakh ? pct(Number(s.value_mtd), Number(t.value_lakh)) : (t.billed_outlets ? pct(s.billed_mtd, t.billed_outlets) : null);
+      return '<tr data-ch="' + esc(s.channel) + '"' + (S.channel === s.channel ? ' class="on"' : '') + '><td><b>' + esc(s.channel) + '</b></td><td>' + n0(s.outlets) + '</td><td>' + n0(u.potential_outlets) +
+        '</td><td>' + n0(s.billed_mtd) + '</td><td>' + pctCell(pct(s.billed_mtd, s.outlets), 30, 10) + '</td><td>' + n0(t.billed_outlets) +
+        '</td><td>' + n2(s.value_mtd) + '</td><td>' + n2(t.value_lakh) + '</td><td>' + pctCell(ach, 90, 70) + '</td><td>' + n0(s.lapsed) + '</td><td>' + n0(s.never_billed) + '</td></tr>';
+    }).join('') || '<tr><td colspan="11" class="empty">No agent run yet.</td></tr>';
+    $('#chTable tfoot').innerHTML = rows.length ? '<tr><td>Total</td><td>' + n0(T.outlets) + '</td><td>' + (T.pot ? n0(T.pot) : n0(null)) + '</td><td>' + n0(T.billed_mtd) + '</td><td>' +
+      pctCell(pct(T.billed_mtd, T.outlets), 30, 10) + '</td><td>' + (T.tb ? n0(T.tb) : n0(null)) + '</td><td>' + n2(T.value_mtd) + '</td><td>' + (T.tv ? n2(T.tv) : n2(null)) +
+      '</td><td>' + pctCell(T.tv ? pct(T.value_mtd, T.tv) : null, 90, 70) + '</td><td>' + n0(T.lapsed) + '</td><td>' + n0(T.never_billed) + '</td></tr>' : '';
+    document.querySelectorAll('#chTable tbody tr[data-ch]').forEach(function (tr) {
+      tr.onclick = function () { var c = tr.getAttribute('data-ch'); S.channel = S.channel === c ? null : c; renderChannels(); renderRegions(); renderInsights(); };
+    });
+  }
+
+  function renderRegions() {
+    var by = {};
+    S.stats.filter(function (s) { return s.region !== 'All' && (!S.channel || s.channel === S.channel); }).forEach(function (s) {
+      var r = by[s.region] || (by[s.region] = { region: s.region, outlets: 0, billed_mtd: 0, billed_prev: 0, billed_ytd: 0, value_mtd: 0, value_ytd: 0 });
+      ['outlets', 'billed_mtd', 'billed_prev', 'billed_ytd', 'value_mtd', 'value_ytd'].forEach(function (k) { r[k] += Number(s[k] || 0); });
+    });
+    var rows = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.outlets - a.outlets; });
+    $('#rgTitle').innerHTML = 'Region split <small>' + esc(S.channel || 'all channels') + '</small>';
+    $('#rgTable tbody').innerHTML = rows.map(function (r) {
+      return '<tr><td>' + esc(r.region) + '</td><td>' + n0(r.outlets) + '</td><td>' + n0(r.billed_mtd) + '</td><td>' + pctCell(pct(r.billed_mtd, r.outlets), 30, 10) +
+        '</td><td>' + n0(r.billed_prev) + '</td><td>' + n0(r.billed_ytd) + '</td><td>' + n2(r.value_mtd) + '</td><td>' + n2(r.value_ytd) + '</td></tr>';
+    }).join('') || '<tr><td colspan="8" class="empty">No data.</td></tr>';
+  }
+
+  function renderInsights() {
+    var list = S.insights.filter(function (i) { return !S.channel ? true : (i.channel === S.channel); });
+    $('#insFor').textContent = S.channel || 'all channels';
+    var LBL = { good: 'On track', info: 'Note', warn: 'Watch', bad: 'Act' };
+    $('#insights').innerHTML = list.map(function (i) {
+      return '<li class="' + esc(i.severity) + '"><b>' + LBL[i.severity] + '</b><span>' + (S.channel || i.channel === 'All' ? '' : '<strong>' + esc(i.channel) + ':</strong> ') + esc(i.message) + '</span></li>';
+    }).join('') || '<li class="info"><b>Note</b><span>No insights yet.</span></li>';
+  }
+
+  function renderAreas() {
+    var sel = $('#fArea'), cur = sel.value;
+    sel.innerHTML = '<option value="">All areas</option>' + S.cities.map(function (c) { return '<option>' + esc(c.city) + '</option>'; }).join('');
+    sel.value = cur;
+    $('#areaTable tbody').innerHTML = S.cities.map(function (c) {
+      var st = S.stores.filter(function (s) { return s.city === c.city; }), mts = st.filter(function (s) { return s.segment === 'MT Standalone'; });
+      var run = S.runs[c.city];
+      var when = run ? (run.error ? '<span class="pct-bad" title="' + esc(run.error) + '">failed ' + fmtTime(run.ran_at) + '</span>' : fmtTime(run.ran_at)) : '<span class="na">not yet</span>';
+      return '<tr data-city="' + esc(c.city) + '"><td><b>' + esc(c.city) + '</b></td><td>' + esc(c.region) + '</td><td>' + n0(mts.length) + '</td><td>' + n0(mts.filter(function (s) { return s.in_dcr; }).length) +
+        '</td><td>' + n0(mts.filter(function (s) { return !s.in_dcr; }).length) + '</td><td>' + n0(st.filter(function (s) { return s.segment === 'Chain'; }).length) +
+        '</td><td>' + n0(st.filter(function (s) { return s.segment === 'Kirana / convenience'; }).length) + '</td><td>' + when +
+        '</td><td class="admin-only"><button class="btn ghost" data-search="' + esc(c.city) + '">Search</button></td></tr>';
+    }).join('');
+    document.querySelectorAll('#areaTable tbody tr[data-city]').forEach(function (tr) {
+      tr.onclick = function (e) { if (e.target.closest('button')) return; $('#fArea').value = tr.getAttribute('data-city'); renderStores(); };
+    });
+    document.querySelectorAll('[data-search]').forEach(function (b) { b.onclick = function () { searchAreas([b.getAttribute('data-search')]); }; });
+  }
+
+  function filtered() {
+    var a = $('#fArea').value, seg = $('#fSeg').value, q = $('#fQ').value.trim().toLowerCase();
+    return S.stores.filter(function (s) {
+      if (a && s.city !== a) return false;
+      if (seg && s.segment !== seg) return false;
+      if (S.dcr === 'new' && s.in_dcr) return false;
+      if (S.dcr === 'in' && !s.in_dcr) return false;
+      if (q && (s.name + ' ' + (s.address || '')).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+  }
+  function renderStores() {
+    var list = filtered(), show = list.slice(0, 500);
+    $('#storeTable tbody').innerHTML = show.map(function (s) {
+      var status = s.in_dcr ? '<span class="tag in">In DCR' + (s.dcr_channel && s.dcr_channel !== 'MT Standalone' ? ' · ' + esc(s.dcr_channel) : '') + (s.dcr_billed_ytd === false ? ' · not billed' : '') + '</span>' : '<span class="tag new">Not in DCR</span>';
+      var map = s.lat ? '<a target="_blank" rel="noopener" href="https://www.openstreetmap.org/' + esc(s.osm_key) + '">open</a>' : '';
+      return '<tr><td class="l"><b>' + esc(s.name) + '</b>' + (s.brand && s.brand !== s.name ? ' <span class="muted">' + esc(s.brand) + '</span>' : '') + '</td><td class="l muted">' + esc(s.address || '–') +
+        '</td><td>' + esc(s.city) + '</td><td>' + esc(s.shop) + '</td><td>' + status + '</td><td>' + map + '</td></tr>';
+    }).join('') || '<tr><td colspan="6" class="empty">' + (S.stores.length ? 'No stores match these filters.' : 'No map search yet. An admin can run it from this page.') + '</td></tr>';
+    $('#storeCount').textContent = list.length ? (list.length > show.length ? 'Showing 500 of ' : '') + list.length.toLocaleString('en-IN') + (list.length === 1 ? ' store' : ' stores') + (list.length > show.length ? ' (download CSV for all)' : '') : '';
+  }
+  $('#fArea').onchange = renderStores; $('#fSeg').onchange = renderStores; $('#fQ').oninput = renderStores;
+  document.querySelectorAll('[data-dcr]').forEach(function (b) {
+    b.onclick = function () { S.dcr = b.getAttribute('data-dcr'); document.querySelectorAll('[data-dcr]').forEach(function (x) { x.classList.toggle('on', x === b); }); renderStores(); };
+  });
+  $('#csvBtn').onclick = function () {
+    var cols = ['name', 'brand', 'address', 'city', 'region', 'shop', 'segment', 'in_dcr', 'dcr_channel', 'lat', 'lon', 'osm_key'];
+    var csv = [cols.join(',')].concat(filtered().map(function (s) { return cols.map(function (c) { var v = s[c] == null ? '' : String(s[c]); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(','); })).join('\n');
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+    a.download = 'mt-universe-' + ($('#fArea').value || 'all-areas').replace(/\s+/g, '-').toLowerCase() + '.csv'; a.click();
+  };
+
+  async function searchAreas(cities) {
+    var btns = document.querySelectorAll('[data-search], #refreshAll');
+    btns.forEach(function (b) { b.disabled = true; });
+    var ok = 0, fail = [];
+    for (var i = 0; i < cities.length; i++) {
+      toast('Searching the map: ' + cities[i] + ' (' + (i + 1) + ' of ' + cities.length + ')…', 60000);
+      try {
+        var r = await db.functions.invoke('mt-universe-agent', { body: { city: cities[i] } });
+        if (r.error) throw r.error; ok++;
+      } catch (e) { fail.push(cities[i]); }
+    }
+    btns.forEach(function (b) { b.disabled = false; });
+    toast(ok + ' area(s) searched' + (fail.length ? ', failed: ' + fail.join(', ') : '') + '.', 6000);
+    await loadAll();
+  }
+  $('#refreshAll').onclick = function () { searchAreas(S.cities.map(function (c) { return c.city; })); };
+
+  function renderInputs() {
+    var ch = ORDER.filter(function (c) { return c !== 'Others'; });
+    $('#inTable tbody').innerHTML = ch.map(function (c) {
+      var u = S.universe[c] || {}, t = S.targets[c] || {};
+      return '<tr data-in="' + esc(c) + '"><td><b>' + esc(c) + '</b></td><td><input type="number" min="0" step="1" data-k="pot" value="' + (u.potential_outlets == null ? '' : u.potential_outlets) +
+        '"></td><td><input type="number" min="0" step="0.01" data-k="val" value="' + (t.value_lakh == null ? '' : t.value_lakh) + '"></td><td><input type="number" min="0" step="1" data-k="bill" value="' + (t.billed_outlets == null ? '' : t.billed_outlets) + '"></td></tr>';
+    }).join('');
+  }
+  $('#saveInputs').onclick = async function () {
+    if (!S.run) return toast('No DCR month yet. Upload a DCR first.');
+    var b = this; b.disabled = true;
+    try {
+      var uni = [], tgt = [];
+      document.querySelectorAll('#inTable tr[data-in]').forEach(function (tr) {
+        var c = tr.getAttribute('data-in'), g = function (k) { var v = tr.querySelector('[data-k="' + k + '"]').value; return v === '' ? null : Number(v); };
+        uni.push({ channel: c, potential_outlets: g('pot'), updated_at: new Date().toISOString() });
+        tgt.push({ month: S.run.data_month, channel: c, value_lakh: g('val'), billed_outlets: g('bill'), updated_at: new Date().toISOString() });
+      });
+      must(await db.from('channel_universe').upsert(uni, { onConflict: 'channel' }));
+      must(await db.from('channel_targets').upsert(tgt, { onConflict: 'month,channel' }));
+      toast('Saved. Insights updated.'); await loadAll();
+    } catch (e) { toast('Could not save: ' + e.message, 6000); }
+    b.disabled = false;
+  };
+
+  (async function init() {
+    try {
+      var s = await db.auth.getSession();
+      if (s.data && s.data.session) {
+        var ok = await db.rpc('is_admin');
+        S.admin = ok.data === true;
+        if (S.admin) { document.body.classList.add('is-admin'); $('#signInNote').style.display = 'none'; $('#who').textContent = 'Signed in as admin'; }
+      }
+      await loadAll();
+    } catch (e) {
+      $('#asOf').textContent = 'Could not reach Supabase: ' + e.message;
+    }
+  })();
+})();
+</script>
+</body>
+</html>
