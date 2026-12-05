@@ -527,20 +527,22 @@
                         </div>
                     </div>
 
-                    <!-- COVERAGE CARD (source: DCR MTD Summary — Billed Stores; bar scaled to 1,200) — updated 30 Nov'26 -->
+                    <!-- COVERAGE CARD (source: DCR MTD Summary — Billed Stores; bar scaled to target 2,964 outlets) — updated 30 Nov'26 -->
                     <div class="mini-chart-card" onclick="cardSplit(event)">
                         <div class="chart-top-bar">
                             <span class="chart-title-lbl">Coverage</span>
-                            <span class="chart-unit-lbl">Billed Stores</span>
+                            <span class="chart-unit-lbl">Billed Stores · Target 2,964</span>
                         </div>
-                        <div class="kpi-grid no-pct">
+                        <div class="kpi-grid">
                             <span class="kpi-period">MTD</span>
-                            <div class="kpi-track"><div class="kpi-fill" style="width:20.4%; background:var(--neon-orange);" data-live-bar="k.coverage.mtd"></div></div>
-                            <span class="kpi-nums"><b data-live="k.coverage.mtd" data-live-row="Coverage" data-live-col="MTD">245</b></span>
+                            <div class="kpi-track"><div class="kpi-fill" style="width:8.3%; background:var(--neon-orange);" data-live-bar="k.coverage.mtd"></div></div>
+                            <span class="kpi-nums"><b data-live="k.coverage.mtd" data-live-row="Coverage" data-live-col="MTD">245</b> / 2,964</span>
+                            <span class="kpi-pct" style="color:var(--neon-orange);" data-kpi-pct="k.coverage.mtd" data-kpi-target="2964">8%</span>
 
                             <span class="kpi-period">YTD</span>
-                            <div class="kpi-track"><div class="kpi-fill" style="width:96.9%; background:var(--neon-orange);" data-live-bar="k.coverage.ytd"></div></div>
-                            <span class="kpi-nums"><b data-live="k.coverage.ytd" data-live-row="Coverage" data-live-col="YTD">1,163</b></span>
+                            <div class="kpi-track"><div class="kpi-fill" style="width:39.2%; background:var(--neon-orange);" data-live-bar="k.coverage.ytd"></div></div>
+                            <span class="kpi-nums"><b data-live="k.coverage.ytd" data-live-row="Coverage" data-live-col="YTD">1,163</b> / 2,964</span>
+                            <span class="kpi-pct" style="color:var(--neon-orange);" data-kpi-pct="k.coverage.ytd" data-kpi-target="2964">39%</span>
                         </div>
                         <div class="kpi-split" data-split="channel">
                             <span class="split-h"></span><span class="split-h">MTD</span><span class="split-h">YTD</span>
@@ -603,7 +605,7 @@
             <div class="whatsnew">
                 <div class="whatsnew-head">
                     <span class="whatsnew-heading">Notifications</span>
-                    <span class="whatsnew-count">2 NEW</span>
+                    <span class="whatsnew-count">3 NEW</span>
                 </div>
                 <a class="wn-item wn-new" href="channel-universe.html" style="text-decoration:none">
                     <span class="wn-icon">🌐</span>
@@ -613,6 +615,14 @@
                         <span class="wn-date">Updated 4 Dec 2026</span>
                     </span>
                 </a>
+                <button type="button" class="wn-item wn-new" onclick="wnShow('kpiCharts')">
+                    <span class="wn-icon">🎯</span>
+                    <span class="wn-body">
+                        <span class="wn-top"><span class="wn-title">Coverage target 2,964</span><span class="wn-tag">NEW</span></span>
+                        <span class="wn-text">Coverage in MTD / YTD Execution Status now shows billed stores against a target of 2,964 outlets, with achievement %.</span>
+                        <span class="wn-date">Updated 5 Dec 2026</span>
+                    </span>
+                </button>
                 <button type="button" class="wn-item wn-new" onclick="wnShow('kpiFilter')">
                     <span class="wn-icon">🧭</span>
                     <span class="wn-body">
@@ -733,11 +743,21 @@
                 });
             });
         }
+        /* Achievement % against a fixed target (e.g. Coverage target 2,964 outlets) */
+        function paintPct() {
+            document.querySelectorAll('[data-kpi-pct]').forEach(function (el) {
+                var v = splitNum(document.querySelector('[data-live="' + el.getAttribute('data-kpi-pct') + '"]'));
+                var t = parseFloat(el.getAttribute('data-kpi-target'));
+                el.textContent = t > 0 ? Math.round(v / t * 100) + '%' : '\u2013';
+            });
+        }
+        document.addEventListener('oli-live-update', paintPct);
         document.addEventListener('oli-live-update', paintSplit);
         (function () {
             var saved = 'overall';
             try { saved = localStorage.getItem('oli_home_split') || 'overall'; } catch (e) {}
             setSplit(SPLITS.indexOf(saved) >= 0 ? saved : 'overall');
+            paintPct();
         })();
     </script>
 <script src="live-sync.js" defer></script>

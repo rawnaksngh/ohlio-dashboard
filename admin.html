@@ -433,10 +433,11 @@ async function loadFields() {
     try {
       var html = await (await fetch(p.file, { cache: 'no-store' })).text();
       var doc = new DOMParser().parseFromString(html, 'text/html');
-      var page = p.file.replace(/\.html?$/i, '');
+      var page = p.file.replace(/\.html?$/i, ''), seen = {};
       $$('[data-live]', doc).forEach(function (el, i) {
         var id = el.getAttribute('data-live'), def = clean(el.textContent);
-        if (/^x\./.test(id)) return;
+        if (/^x\./.test(id) || seen[id]) return;
+        seen[id] = 1;
         list.push({
           key: page + '|' + id, page: page, pageName: p.name, order: i, id: id,
           row: el.getAttribute('data-live-row') || '', col: el.getAttribute('data-live-col') || '',
@@ -528,12 +529,74 @@ function whereText(mp) {
   if (mp.filter_col != null) t += ' and ' + colName(mp.filter_col) + ' = ' + mp.filter_text;
   return t;
 }
+/* ---- DCR months: columns are found by their header, so a new month needs no remapping ----
+   A mapping's `cell` may hold a column token instead of a fixed column number:
+     @M0 case / @M1 billed / @M2 value  -> that month's column; M0 = latest month in the DCR
+     @H Billed Store Overall            -> the column whose header starts with this text
+   Fields with ids dcr.* (month names, MTD label, DCR date) are filled from the DCR itself. */
+var MON = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+var MON_S = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+var MON_L = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function monthOf(h) { var m = /(?:^| )(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(?: |$)/.exec(h); return m ? MON.indexOf(m[1]) : -1; }
+var _hdr = typeof WeakMap === 'function' ? new WeakMap() : null;
+function headerInfo(rows) {
+  if (_hdr && _hdr.has(rows)) return _hdr.get(rows);
+  var out = null;
+  for (var i = 0; i < Math.min(rows.length, 10) && !out; i++) {
+    var hs = (rows[i] || []).map(function (v) { return norm(cellText(v)); });
+    var info = { row: i, hs: hs, months: [], value: {}, 'case': {}, billed: {} };
+    hs.forEach(function (h, c) {
+      if (!h || /overall/.test(h)) return;
+      var m = monthOf(h); if (m < 0) return;
+      if (/sale value/.test(h)) { if (info.value[m] == null) { info.value[m] = c; info.months.push(m); } }
+      else if (/sale case/.test(h)) { if (info['case'][m] == null) info['case'][m] = c; }
+      else if (/ billed$/.test(h)) { if (info.billed[m] == null) info.billed[m] = c; }
+    });
+    if (info.months.length) out = info;
+  }
+  if (_hdr) _hdr.set(rows, out);
+  return out;
+}
+function tokenCol(rows, tok) {
+  var t = String(tok).replace(/^@\s*/, ''), h = headerInfo(rows), m;
+  if ((m = /^M(\d+)\s+(value|case|billed)$/i.exec(t))) {
+    if (!h) return -1;
+    var mi = h.months[h.months.length - 1 - (+m[1])]; if (mi == null) return -1;
+    var c = h[m[2].toLowerCase()][mi]; return c == null ? -1 : c;
+  }
+  if ((m = /^H\s+(.+)$/i.exec(t))) {
+    var w = norm(m[1]);
+    var rs = h ? [h.hs] : rows.slice(0, 10).map(function (r) { return (r || []).map(function (v) { return norm(cellText(v)); }); });
+    for (var i = 0; i < rs.length; i++) for (var j = 0; j < rs[i].length; j++) if (rs[i][j] && rs[i][j].indexOf(w) === 0) return j;
+  }
+  return -1;
+}
+function isToken(mp) { return mp.mode !== 'cell' && /^@/.test(mp.cell || ''); }
+function vcolName(mp) { return isToken(mp) ? '[' + mp.cell.replace(/^@\s*/, '') + ']' : colName(mp.value_col); }
+function dcrMonths(wb) {
+  var sn = findSheet(wb, 'Retailer SKU Wise Value'), h = sn && headerInfo(wb.sheets[sn]);
+  return h ? h.months : [];
+}
+function dcrLabel(id, wb) {
+  var ms = dcrMonths(wb), m;
+  if ((m = /^dcr\.m(\d+)(\.long)?$/.exec(id))) { var mi = ms[ms.length - 1 - (+m[1])]; return mi == null ? null : (m[2] ? MON_L : MON_S)[mi]; }
+  var sn = findSheet(wb, 'Oli Ohh'), top = sn ? wb.sheets[sn].slice(0, 4) : [];
+  function scan(re) { var hit = null; top.forEach(function (r) { (r || []).forEach(function (v) { var t = clean(cellText(v)); if (!hit && re.test(t)) hit = t; }); }); return hit; }
+  if (id === 'dcr.mtd') {
+    var t = scan(/^MTD\s+[A-Za-z]{3}'?\d{2}$/i);
+    if (t) return t.replace(/^MTD\s+/i, '');
+    return ms.length ? MON_S[ms[ms.length - 1]] : null;
+  }
+  if (id === 'dcr.ytd') return scan(/^[A-Z]{3}(-[A-Z]{3})+\d{2}$/);
+  if (id === 'dcr.date') { var d = /(\d{1,2})\s*([A-Za-z]{3})/.exec(wb.name || ''); return d ? (+d[1]) + ' ' + d[2].charAt(0).toUpperCase() + d[2].slice(1).toLowerCase() : null; }
+  return null;
+}
 function describe(mp) {
   if (mp.mode === 'cell') return mp.cell;
-  if (mp.mode === 'row') return 'row “' + mp.label_text + '” · col ' + colName(mp.value_col);
+  if (mp.mode === 'row') return 'row “' + mp.label_text + '” · col ' + vcolName(mp);
   if (mp.mode === 'count') return 'count of rows where ' + whereText(mp);
-  if (mp.mode === 'ratio') return 'Σ' + colName(mp.value_col) + ' ÷ Σ' + colName(mp.value_col2) + ' where ' + whereText(mp);
-  return 'Σ' + colName(mp.value_col) + ' where ' + whereText(mp);
+  if (mp.mode === 'ratio') return 'Σ' + vcolName(mp) + ' ÷ Σ' + colName(mp.value_col2) + ' where ' + whereText(mp);
+  return 'Σ' + vcolName(mp) + ' where ' + whereText(mp);
 }
 function findSheet(wb, name) {
   if (!wb) return null;
@@ -544,7 +607,11 @@ function findSheet(wb, name) {
 function resolve(mp, wb) {
   var sn = findSheet(wb, mp.sheet);
   if (!sn) return { found: false, why: 'Sheet “' + mp.sheet + '” not in this file' };
-  var rows = wb.sheets[sn], r = -1, c = mp.value_col;
+  var rows = wb.sheets[sn], r = -1, c = mp.value_col, vc = mp.value_col;
+  if (isToken(mp)) {
+    vc = c = tokenCol(rows, mp.cell);
+    if (vc < 0) return { found: false, why: 'Column ' + vcolName(mp) + ' not found in ' + sn };
+  }
   if (mp.mode === 'sum' || mp.mode === 'ratio' || mp.mode === 'count') {
     var matcher = function (pat) {
       var w = norm(String(pat || '').replace(/\*$/, '')), pre = /\*$/.test(pat || '');
@@ -554,13 +621,13 @@ function resolve(mp, wb) {
     var a = 0, b = 0, cnt = 0;
     rows.forEach(function (row) {
       if (!row || !hit(row[mp.label_col]) || (fhit && !fhit(row[mp.filter_col]))) return;
-      var x = num(row[mp.value_col]); if (isFinite(x)) a += x;
+      var x = num(row[vc]); if (isFinite(x)) a += x;
       if (mp.mode === 'ratio') { var y = num(row[mp.value_col2]); if (isFinite(y)) b += y; }
       cnt++;
     });
     if (!cnt) return { found: false, why: 'No rows match ' + whereText(mp) + ' in ' + sn };
     var v = mp.mode === 'ratio' ? (b ? a / b : 0) : mp.mode === 'count' ? cnt : a;
-    var desc = sn + ' · ' + describe(mp) + ' (' + cnt + ' rows)';
+    var desc = sn + ' · ' + describe(mp) + (isToken(mp) ? ' = col ' + colName(vc) : '') + ' (' + cnt + ' rows)';
     return { found: true, raw: v, display: formatValue(v, mp), where: desc };
   }
   if (mp.mode === 'cell') {
@@ -683,9 +750,12 @@ function analyse(wb, uploadId) {
   var a = { uploadId: uploadId, file: wb.name, sheets: wb.order.length, changes: [], same: 0, missing: [], unmapped: 0, published: false };
   S.fields.forEach(function (f) {
     if (AUTO[f.page]) return;
-    var mp = S.mappings[f.key];
-    if (!mp) { a.unmapped++; return; }
-    var res = resolve(mp, wb);
+    var mp = S.mappings[f.key], res;
+    if (/^dcr\./.test(f.id)) {
+      var lv = dcrLabel(f.id, wb);
+      res = lv == null ? { found: false, why: 'Could not read the DCR month for ' + f.id } : { found: true, raw: lv, display: lv, where: 'DCR month (auto)' };
+    } else if (!mp) { a.unmapped++; return; }
+    else res = resolve(mp, wb);
     if (!res.found) { a.missing.push({ f: f, why: res.why }); return; }
     var old = currentValue(f);
     if (res.display === old) { a.same++; return; }
@@ -767,7 +837,7 @@ function renderFields() {
     var fs = S.fields.filter(function (f) { return f.page === page; });
     var shown = fs.filter(function (f) { return !q || norm(f.pageName + ' ' + f.row + ' ' + f.col + ' ' + currentValue(f)).indexOf(q) >= 0; });
     if (!shown.length) return;
-    var m = fs.filter(function (f) { return S.mappings[f.key]; }).length, l = fs.filter(function (f) { return S.values[f.key]; }).length;
+    var m = fs.filter(function (f) { return S.mappings[f.key] || /^dcr\./.test(f.id); }).length, l = fs.filter(function (f) { return S.values[f.key]; }).length;
     mappedCount += m; liveCount += l;
     var open = q || openPages[page];
     html += '<div class="page-block' + (open ? ' open' : '') + '" data-page="' + esc(page) + '"><div class="page-head"><span class="chev">▶</span><b>' + esc(p.name) + '</b>' +
@@ -781,8 +851,9 @@ function renderFields() {
       var src = !mp ? '—' : mp.mode === 'cell' ? mp.sheet + '!' + mp.cell : mp.sheet + ' · ' + describe(mp);
       var st = v ? '<span class="tag ok">Live · ' + esc(fmtTime(v.updated_at)) + '</span>' : (mp ? '<span class="tag warn">Mapped · waiting</span>' : '<span class="tag off">Page figure</span>');
       if (AUTO[f.page]) { src = AUTO[f.page]; }
+      var autoM = /^dcr\./.test(f.id); if (autoM) src = 'Auto · month name from the latest DCR';
       html += '<tr><td class="fld-label"><b>' + esc(f.row) + '</b><small>' + esc(f.col) + '</small></td><td class="num">' + esc(currentValue(f) || '—') + '</td>' +
-        '<td class="src">' + esc(src) + '</td><td>' + st + '</td><td>' + (AUTO[f.page] ? '' : '<button class="btn ghost sm" data-map="' + esc(f.key) + '">' + (mp ? 'Edit' : 'Map') + '</button>') + '</td></tr>';
+        '<td class="src">' + esc(src) + '</td><td>' + st + '</td><td>' + (AUTO[f.page] || autoM ? '' : '<button class="btn ghost sm" data-map="' + esc(f.key) + '">' + (mp ? 'Edit' : 'Map') + '</button>') + '</td></tr>';
     });
     html += '</tbody></table></div></div>';
   });
@@ -1055,7 +1126,7 @@ function openSuggestions() {
   if (!S.wb) return toast('Upload an Excel first.');
   SUG = [];
   S.fields.forEach(function (f) {
-    if (S.mappings[f.key] || AUTO[f.page]) return;
+    if (S.mappings[f.key] || AUTO[f.page] || /^dcr\./.test(f.id)) return;
     var g = bestGuess(f); if (!g) return;
     var rows = S.wb.sheets[g.sheet], fm = Object.assign({}, f.fmt);
     var mp = { field_key: f.key, page: f.page, label: f.row + ' · ' + f.col, sheet: g.sheet, mode: 'row', label_col: g.labelCol,
@@ -1069,7 +1140,7 @@ function openSuggestions() {
     if (isFinite(pageN) && pageN !== 0 && isFinite(conv) && (Math.abs(conv / pageN) > 10 || Math.abs(conv / pageN) < 0.1)) conf = 'Low';
     SUG.push({ f: f, mp: mp, conf: conf, val: formatValue(raw, mp), where: g.sheet + '!' + a1(g.r, g.c) });
   });
-  var unm = S.fields.filter(function (f) { return !S.mappings[f.key] && !AUTO[f.page]; }).length;
+  var unm = S.fields.filter(function (f) { return !S.mappings[f.key] && !AUTO[f.page] && !/^dcr\./.test(f.id); }).length;
   $('#sugLead').textContent = SUG.length + ' suggestion(s) for ' + unm + ' unmapped field(s) in “' + S.wb.name + '”. Untick anything that looks wrong; you can fine-tune any field later.';
   var h = '';
   if (!SUG.length) h = '<div class="empty">No confident matches found. Map fields by hand from <b>Dashboard fields</b> → <b>Map</b>. It takes one click per number.</div>';

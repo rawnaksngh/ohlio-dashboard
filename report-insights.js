@@ -1,12 +1,14 @@
 /* Oli-Ohh report insights — reads a region report table and writes 3 key points plus a
-   per-row trend (Aug→Nov sparkline + Nov-vs-Oct arrow). Recomputes whenever live-sync
+   per-row trend (sparkline over the month columns + latest-vs-previous arrow). Recomputes whenever live-sync
    publishes new figures, so the analysis always matches the numbers on screen.
 
    Page sets window.REPORT_CFG = {
      channel: 'MT Standalone',
      cols: { cov: 1, billed: 2, cases: 3 },                  // cell index in each row
-     months: [{ m: 'Aug', b: 4, c: 5 }, { m: 'Sep', b: 6, c: 7 }, ...]   // in order
+     months: [{ k: 2, m: 'Oct', b: 4, c: 5 }, { k: 1, m: 'Nov', b: 6, c: 7 }, { k: 0, m: 'Dec', b: 8, c: 9 }]   // oldest first
    }
+   k = months back from the latest DCR month; when set, the label is read from the page's
+   [data-live="dcr.m<k>"] element, so month names follow whichever DCR was published last.
    Markup: a <table class="report"> with body rows; total row has class "total-row";
    last cell of each row is <td class="trend">; insights go in #insights. */
 (function () {
@@ -21,13 +23,20 @@
   function f(n, d) { return (Math.round(n * Math.pow(10, d)) / Math.pow(10, d)).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d }); }
   function cs(n) { return f(n, Math.abs(n) >= 100 ? 0 : (Math.abs(n) >= 10 ? 1 : 2)); }
   function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
-  function change(now, prev) {
+  function change(now, prev, pm) {
     if (prev <= 0 && now <= 0) return { txt: 'flat at nil', dir: 0 };
     if (prev <= 0) return { txt: 'up from nil', dir: 1 };
     var r = now / prev;
-    if (r >= 3) return { txt: f(r, r >= 10 ? 0 : 1) + '× Oct', dir: 1 };
+    if (r >= 3) return { txt: f(r, r >= 10 ? 0 : 1) + '× ' + pm, dir: 1 };
     var p = Math.round((now - prev) / prev * 100);
-    return { txt: (p >= 0 ? '+' : '') + p + '% vs Oct', dir: p > 2 ? 1 : (p < -2 ? -1 : 0) };
+    return { txt: (p >= 0 ? '+' : '') + p + '% vs ' + pm, dir: p > 2 ? 1 : (p < -2 ? -1 : 0) };
+  }
+  function labels() {
+    CFG.months.forEach(function (m) {
+      if (m.k == null) return;
+      var el = document.querySelector('[data-live="dcr.m' + m.k + '"]'), t = el && (el.textContent || '').trim();
+      if (t) m.m = t;
+    });
   }
 
   function read() {
@@ -82,11 +91,11 @@
     var T = d.total, n = CFG.months.length, M = CFG.months;
     var nowC = T.mc[n - 1], prevC = T.mc[n - 2], nowB = T.mb[n - 1], prevB = T.mb[n - 2];
     var window4 = T.mc.reduce(function (s, x) { return s + (x || 0); }, 0);
-    var ch = change(nowC, prevC), pts = [];
+    var ch = change(nowC, prevC, M[n - 2].m), pts = [];
 
     // 1 — Momentum
     var bestI = 0; T.mc.forEach(function (x, i) { if (x > T.mc[bestI]) bestI = i; });
-    var p1 = '<b>' + M[n - 1].m + ' closed at ' + cs(nowC) + ' cases</b> (' + ch.txt + ')' + (isFinite(nowB) ? ' from ' + nowB + ' billed store' + (nowB === 1 ? '' : 's') + ' (' + prevB + ' in ' + M[n - 2].m + ')' : '') + '. ';
+    var p1 = '<b>' + M[n - 1].m + ' so far (month-to-date): ' + cs(nowC) + ' cases</b> (' + ch.txt + ')' + (isFinite(nowB) ? ' from ' + nowB + ' billed store' + (nowB === 1 ? '' : 's') + ' (' + prevB + ' in ' + M[n - 2].m + ')' : '') + '. ';
     var acct = CFG.cols.cov == null;
     var share = acct ? 100 : pct(window4, T.cases);
     if (T.cases > 0 && share < 25) p1 += 'Only ' + cs(window4) + ' of ' + cs(T.cases) + ' all-time cases (' + share + '%) came in ' + M[0].m + '–' + M[n - 1].m + ' — most volume is from earlier months and the channel has stalled.';
@@ -161,7 +170,7 @@
     document.head.appendChild(s);
   }
 
-  function run() { var d = read(); trends(d); insights(d); }
+  function run() { labels(); var d = read(); trends(d); insights(d); }
   css();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
   document.addEventListener('oli-live-update', run);
