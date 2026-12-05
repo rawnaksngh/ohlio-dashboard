@@ -259,6 +259,8 @@
         .split-bar i { display: block; height: 100%; width: 0; border-radius: 2px; background: currentColor; opacity: 0.85; }
         .split-note { grid-column: 1 / -1; font-size: 0.52rem; color: #555555; }
         .split-hidden { display: none !important; }
+        .kpi-split.with-tgt { grid-template-columns: 1fr 58px 58px 52px; }
+        .split-tgt small { font-size: 0.54rem; font-weight: 900; color: var(--neon-orange); }
         #kpiCharts .mini-chart-card:nth-child(1) .split-bar { color: var(--neon-cyan); }
         #kpiCharts .mini-chart-card:nth-child(2) .split-bar { color: var(--neon-orange); }
         #kpiCharts .mini-chart-card:nth-child(3) .split-bar { color: var(--neon-purple); }
@@ -536,12 +538,12 @@
                         <div class="kpi-grid">
                             <span class="kpi-period">MTD</span>
                             <div class="kpi-track"><div class="kpi-fill" style="width:8.3%; background:var(--neon-orange);" data-live-bar="k.coverage.mtd"></div></div>
-                            <span class="kpi-nums"><b data-live="k.coverage.mtd" data-live-row="Coverage" data-live-col="MTD">245</b> / 2,964</span>
+                            <span class="kpi-nums"><b data-live="k.coverage.mtd" data-live-row="Coverage" data-live-col="MTD">245</b></span>
                             <span class="kpi-pct" style="color:var(--neon-orange);" data-kpi-pct="k.coverage.mtd" data-kpi-target="2964">8%</span>
 
                             <span class="kpi-period">YTD</span>
                             <div class="kpi-track"><div class="kpi-fill" style="width:39.2%; background:var(--neon-orange);" data-live-bar="k.coverage.ytd"></div></div>
-                            <span class="kpi-nums"><b data-live="k.coverage.ytd" data-live-row="Coverage" data-live-col="YTD">1,163</b> / 2,964</span>
+                            <span class="kpi-nums"><b data-live="k.coverage.ytd" data-live-row="Coverage" data-live-col="YTD">1,163</b></span>
                             <span class="kpi-pct" style="color:var(--neon-orange);" data-kpi-pct="k.coverage.ytd" data-kpi-target="2964">39%</span>
                         </div>
                         <div class="kpi-split" data-split="channel">
@@ -553,14 +555,15 @@
                             <span class="split-name">E-Commerce</span><span class="split-num"><b data-live="b.ch.ecom.coverage.mtd" data-live-row="Coverage · E-Commerce" data-live-col="MTD">3</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.ch.ecom.coverage.ytd" data-live-row="Coverage · E-Commerce" data-live-col="YTD">6</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
                             <span class="split-name split-rest" data-split-rest-row>Others</span><span class="split-num"><b data-live="x.ch.others.coverage.mtd" data-split-rest="ch.coverage.mtd">0</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="x.ch.others.coverage.ytd" data-split-rest="ch.coverage.ytd">0</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
                         </div>
-                        <div class="kpi-split" data-split="state">
-                            <span class="split-h"></span><span class="split-h">MTD</span><span class="split-h">YTD</span>
-                            <span class="split-name">Delhi NCR</span><span class="split-num"><b data-live="b.st.ncr.coverage.mtd" data-live-row="Coverage · Delhi NCR" data-live-col="MTD">100</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.ncr.coverage.ytd" data-live-row="Coverage · Delhi NCR" data-live-col="YTD">373</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
-                            <span class="split-name">W-UP</span><span class="split-num"><b data-live="b.st.wup.coverage.mtd" data-live-row="Coverage · W-UP" data-live-col="MTD">139</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.wup.coverage.ytd" data-live-row="Coverage · W-UP" data-live-col="YTD">713</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
-                            <span class="split-name">Chandigarh</span><span class="split-num"><b data-live="b.st.chd.coverage.mtd" data-live-row="Coverage · Chandigarh" data-live-col="MTD">1</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.chd.coverage.ytd" data-live-row="Coverage · Chandigarh" data-live-col="YTD">41</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
-                            <span class="split-name">Gujarat</span><span class="split-num"><b data-live="b.st.guj.coverage.mtd" data-live-row="Coverage · Gujarat" data-live-col="MTD">5</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.guj.coverage.ytd" data-live-row="Coverage · Gujarat" data-live-col="YTD">30</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
-                            <span class="split-name">Bangalore</span><span class="split-num"><b data-live="b.st.ban.coverage.mtd" data-live-row="Coverage · Bangalore" data-live-col="MTD">0</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="b.st.ban.coverage.ytd" data-live-row="Coverage · Bangalore" data-live-col="YTD">6</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
-                            <span class="split-name split-rest" data-split-rest-row>Others</span><span class="split-num"><b data-live="x.st.others.coverage.mtd" data-split-rest="st.coverage.mtd">0</b><i class="split-bar" data-split-of="k.coverage.mtd"><i></i></i></span><span class="split-num"><b data-live="x.st.others.coverage.ytd" data-split-rest="st.coverage.ytd">0</b><i class="split-bar" data-split-of="k.coverage.ytd"><i></i></i></span>
+                        <div class="kpi-split with-tgt" data-split="state">
+                            <span class="split-h"></span><span class="split-h">MTD</span><span class="split-h">YTD</span><span class="split-h">Target</span>
+                            <span class="split-name">Delhi NCR</span><span class="split-num"><b data-live="b.st.ncr.coverage.mtd" data-live-row="Coverage · Delhi NCR" data-live-col="MTD">100</b><i class="split-bar" data-split-target="1258"><i></i></i></span><span class="split-num"><b data-live="b.st.ncr.coverage.ytd" data-live-row="Coverage · Delhi NCR" data-live-col="YTD">373</b><i class="split-bar" data-split-target="1258"><i></i></i></span><span class="split-num split-tgt"><b>1,258</b><small data-kpi-pct="b.st.ncr.coverage.ytd" data-kpi-target="1258">0%</small></span>
+                            <span class="split-name">W-UP</span><span class="split-num"><b data-live="b.st.wup.coverage.mtd" data-live-row="Coverage · W-UP" data-live-col="MTD">139</b><i class="split-bar" data-split-target="739"><i></i></i></span><span class="split-num"><b data-live="b.st.wup.coverage.ytd" data-live-row="Coverage · W-UP" data-live-col="YTD">713</b><i class="split-bar" data-split-target="739"><i></i></i></span><span class="split-num split-tgt"><b>739</b><small data-kpi-pct="b.st.wup.coverage.ytd" data-kpi-target="739">0%</small></span>
+                            <span class="split-name">Chandigarh</span><span class="split-num"><b data-live="b.st.chd.coverage.mtd" data-live-row="Coverage · Chandigarh" data-live-col="MTD">1</b><i class="split-bar" data-split-target="235"><i></i></i></span><span class="split-num"><b data-live="b.st.chd.coverage.ytd" data-live-row="Coverage · Chandigarh" data-live-col="YTD">41</b><i class="split-bar" data-split-target="235"><i></i></i></span><span class="split-num split-tgt"><b>235</b><small data-kpi-pct="b.st.chd.coverage.ytd" data-kpi-target="235">0%</small></span>
+                            <span class="split-name">Gujarat</span><span class="split-num"><b data-live="b.st.guj.coverage.mtd" data-live-row="Coverage · Gujarat" data-live-col="MTD">5</b><i class="split-bar" data-split-target="252"><i></i></i></span><span class="split-num"><b data-live="b.st.guj.coverage.ytd" data-live-row="Coverage · Gujarat" data-live-col="YTD">30</b><i class="split-bar" data-split-target="252"><i></i></i></span><span class="split-num split-tgt"><b>252</b><small data-kpi-pct="b.st.guj.coverage.ytd" data-kpi-target="252">0%</small></span>
+                            <span class="split-name">Bangalore</span><span class="split-num"><b data-live="b.st.ban.coverage.mtd" data-live-row="Coverage · Bangalore" data-live-col="MTD">0</b><i class="split-bar" data-split-target="219"><i></i></i></span><span class="split-num"><b data-live="b.st.ban.coverage.ytd" data-live-row="Coverage · Bangalore" data-live-col="YTD">6</b><i class="split-bar" data-split-target="219"><i></i></i></span><span class="split-num split-tgt"><b>219</b><small data-kpi-pct="b.st.ban.coverage.ytd" data-kpi-target="219">0%</small></span>
+                            <span class="split-name split-rest" data-split-rest-row>Others</span><span class="split-num"><b data-live="x.st.others.coverage.mtd" data-split-rest="st.coverage.mtd">0</b><i class="split-bar" data-split-target="261"><i></i></i></span><span class="split-num"><b data-live="x.st.others.coverage.ytd" data-split-rest="st.coverage.ytd">0</b><i class="split-bar" data-split-target="261"><i></i></i></span><span class="split-num split-tgt"><b>261</b><small data-kpi-pct="x.st.others.coverage.ytd" data-kpi-target="261">0%</small></span>
+                            <span class="split-note">Target = Total Coverage by location: NCR = NOI; W-UP = AGR, MBD, MRT, ALI, MZN; Gujarat incl. Vadodara; Others = DDN, LKO, JPR. % = YTD billed vs target.</span>
                         </div>
                     </div>
 
@@ -711,6 +714,7 @@
             return m ? parseFloat(m[0]) : 0;
         }
         function paintSplit() {
+            setTimeout(paintPct, 0);
             document.querySelectorAll('.kpi-split').forEach(function (block) {
                 var pre = block.getAttribute('data-split') === 'channel' ? 'ch' : 'st';
                 // "Others" = card total minus the listed rows; shown only when it is material
@@ -725,13 +729,18 @@
                 });
                 var name = block.querySelector('[data-split-rest-row]');
                 if (name) {
-                    var n = name.nextElementSibling, m = n && n.nextElementSibling;
-                    [name, n, m].forEach(function (el) { if (el) el.classList.toggle('split-hidden', !restRow); });
+                    var n = name.nextElementSibling, m = n && n.nextElementSibling, tg = m && m.nextElementSibling;
+                    if (tg && tg.classList.contains('split-tgt')) restRow = true; else tg = null;
+                    [name, n, m, tg].forEach(function (el) { if (el) el.classList.toggle('split-hidden', !restRow); });
                 }
                 block.querySelectorAll('.split-bar[data-split-of]').forEach(function (bar) {
                     var total = splitNum(document.querySelector('[data-live="' + bar.getAttribute('data-split-of') + '"]'));
                     var v = splitNum(bar.parentNode.querySelector('b'));
                     bar.firstElementChild.style.width = (total > 0 ? Math.max(0, Math.min(100, v / total * 100)) : 0).toFixed(1) + '%';
+                });
+                block.querySelectorAll('.split-bar[data-split-target]').forEach(function (bar) {
+                    var t = parseFloat(bar.getAttribute('data-split-target')), v = splitNum(bar.parentNode.querySelector('b'));
+                    bar.firstElementChild.style.width = (t > 0 ? Math.max(0, Math.min(100, v / t * 100)) : 0).toFixed(1) + '%';
                 });
             });
         }
@@ -743,13 +752,11 @@
                 el.textContent = t > 0 ? Math.round(v / t * 100) + '%' : '\u2013';
             });
         }
-        document.addEventListener('oli-live-update', paintPct);
         document.addEventListener('oli-live-update', paintSplit);
         (function () {
             var saved = 'overall';
             try { saved = localStorage.getItem('oli_home_split') || 'overall'; } catch (e) {}
             setSplit(SPLITS.indexOf(saved) >= 0 ? saved : 'overall');
-            paintPct();
         })();
     </script>
 <script src="live-sync.js" defer></script>
