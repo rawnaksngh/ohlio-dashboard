@@ -338,6 +338,24 @@ var PAGES = [
   { file: 'shopify.html', name: 'Shopify' }
 ];
 var BUCKET = 'excel-uploads', CHUNK = 1000;
+/* Build stamp of this admin page. Bump it whenever the way figures are worked out changes.
+   Every Excel-driven write to dashboard_values carries it, and Supabase rejects writes from an
+   older build (sql/admin-build-guard.sql), so a tab left open on an old copy of this page can
+   never publish wrong figures again. The page also reloads itself when a newer build is live. */
+var ADMIN_BUILD = '2026-12-12';
+function stamp(rows) { var t = ADMIN_BUILD + '@' + Date.now(); return rows.map(function (r) { return Object.assign({}, r, { admin_build: t }); }); }
+async function ensureFreshBuild() {
+  try {
+    var res = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return true;
+    var m = /var ADMIN_BUILD = '([^']+)'/.exec(await res.text());
+    if (!m || m[1] === ADMIN_BUILD) return true;
+  } catch (e) { return true; }   // offline: let Supabase's own check decide
+  toast('A newer admin page is live. Reloading, then upload again.', 6000);
+  setTimeout(function () { location.reload(); }, 1500);
+  return false;
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden && S.user) ensureFreshBuild(); });
 // pages filled automatically from another source, not from the Excel
 var AUTO = { shopify: 'Auto · from Shopify store' };
 
@@ -417,6 +435,7 @@ async function enter(user) {
     return;
   }
   S.user = user;
+  ensureFreshBuild();
   $('#who').textContent = user.email;
   $('#loginView').classList.add('hidden');
   $('#appView').classList.remove('hidden');
@@ -658,6 +677,7 @@ function step(s, state) {
 }
 async function handleFile(file) {
   if (file.size > 50 * 1024 * 1024) return toast('File is larger than 50 MB.');
+  if (!(await ensureFreshBuild())) return;
   $('#steps').classList.remove('hidden');
   $$('#steps li').forEach(function (li) { li.className = ''; });
   $('#resultPanel').classList.add('hidden');
@@ -776,7 +796,7 @@ async function publish(a) {
     var n = num(c.raw);
     return { field_key: c.f.key, page: c.f.page, label: c.f.row + ' · ' + c.f.col, value: c.val, raw: isFinite(n) ? n : null, upload_id: a.uploadId };
   });
-  for (var i = 0; i < rows.length; i += 200) must(await db.from('dashboard_values').upsert(rows.slice(i, i + 200), { onConflict: 'field_key' }));
+  for (var i = 0; i < rows.length; i += 200) must(await db.from('dashboard_values').upsert(stamp(rows.slice(i, i + 200)), { onConflict: 'field_key' }));
   rows.forEach(function (r) { S.values[r.field_key] = r; });
   if (a.uploadId) must(await db.from('uploads').update({ status: 'published', summary: summaryOf(a) }).eq('id', a.uploadId));
   a.published = true;
@@ -1029,7 +1049,7 @@ async function saveMappings(list) {
     var n = num(res.raw);
     rows.push({ field_key: f.key, page: f.page, label: f.row + ' · ' + f.col, value: res.display, raw: isFinite(n) ? n : null, upload_id: S.wb.uploadId || null });
   });
-  for (i = 0; i < rows.length; i += 200) must(await db.from('dashboard_values').upsert(rows.slice(i, i + 200), { onConflict: 'field_key' }));
+  for (i = 0; i < rows.length; i += 200) must(await db.from('dashboard_values').upsert(stamp(rows.slice(i, i + 200)), { onConflict: 'field_key' }));
   rows.forEach(function (r) { S.values[r.field_key] = Object.assign({ updated_at: new Date().toISOString() }, r); });
   return rows.length;
 }
@@ -1198,6 +1218,7 @@ $('#historyWrap').addEventListener('click', async function (e) {
       var r = await db.storage.from(BUCKET).createSignedUrl(u.storage_path, 120, { download: u.file_name });
       if (r.error) throw r.error; location.href = r.data.signedUrl;
     } else if (b.hasAttribute('data-rerun')) {
+      if (!(await ensureFreshBuild())) { b.disabled = false; return; }
       var s = await loadSheets(u.id);
       S.wb = { name: u.file_name, uploadId: u.id, sheets: s.sheets, order: s.order }; wbInfo();
       var a = analyse(S.wb, u.id);
@@ -1215,7 +1236,7 @@ $('#historyWrap').addEventListener('click', async function (e) {
         else back.push({ field_key: k, page: k.split('|')[0], label: f ? f.row + ' · ' + f.col : null, value: first[k], raw: null, upload_id: null });
       });
       if (del.length) must(await db.from('dashboard_values').delete().in('field_key', del));
-      if (back.length) must(await db.from('dashboard_values').upsert(back, { onConflict: 'field_key' }));
+      if (back.length) must(await db.from('dashboard_values').upsert(stamp(back), { onConflict: 'field_key' }));
       must(await db.from('uploads').update({ status: 'reverted' }).eq('id', u.id));
       await Promise.all([loadValues(), loadUploads()]); renderHistory(); renderFields();
       toast('Undone · ' + keys.length + ' figure(s) restored.');
