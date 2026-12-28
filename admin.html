@@ -323,7 +323,7 @@ table.sheet td.n{text-align:right;font-variant-numeric:tabular-nums}
 <script>
 (function () {
 'use strict';
-var CFG = window.OLI_SUPABASE || { url: 'https://xujgslalxvuddsjnyyfv.supabase.co', key: 'sb_publishable_wENzyo941znj0HeV9smINw_1RJQLNSt' };
+var CFG = window.OLI_SUPABASE || { url: 'https://oliohh.srv2313559.hstgr.cloud', key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjogImFub24iLCAiaXNzIjogInN1cGFiYXNlIiwgImlhdCI6IDE3OTg0NTI1MTMsICJleHAiOiAyMTEzODEyNTEzfQ.dsZZ0KtiTvGD_ymvAoQXzNOJnM5-zyqFOLyO37mqtxE' };
 var PAGES = [
   { file: 'home.html', name: 'Home · Command Center' },
   { file: 'quick-commerce.html', name: 'Quick Commerce' },
@@ -342,7 +342,7 @@ var BUCKET = 'excel-uploads', CHUNK = 1000;
    Every Excel-driven write to dashboard_values carries it, and Supabase rejects writes from an
    older build (sql/admin-build-guard.sql), so a tab left open on an old copy of this page can
    never publish wrong figures again. The page also reloads itself when a newer build is live. */
-var ADMIN_BUILD = '2026-12-12';
+var ADMIN_BUILD = '2026-12-28';
 function stamp(rows) { var t = ADMIN_BUILD + '@' + Date.now(); return rows.map(function (r) { return Object.assign({}, r, { admin_build: t }); }); }
 async function ensureFreshBuild() {
   try {
