@@ -3,8 +3,8 @@
    If Supabase can't be reached the page simply keeps the figures saved in the HTML. */
 (function () {
   var CFG = window.OLI_SUPABASE || {
-    url: 'https://xujgslalxvuddsjnyyfv.supabase.co',
-    key: 'sb_publishable_wENzyo941znj0HeV9smINw_1RJQLNSt'
+    url: 'https://oliohh.srv2313559.hstgr.cloud',
+    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjogImFub24iLCAiaXNzIjogInN1cGFiYXNlIiwgImlhdCI6IDE3OTg0NTI1MTMsICJleHAiOiAyMTEzODEyNTEzfQ.dsZZ0KtiTvGD_ymvAoQXzNOJnM5-zyqFOLyO37mqtxE'
   };
   var SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
 
